@@ -144,6 +144,43 @@ function edgeEndpoints(a: NodeId, b: NodeId) {
   };
 }
 
+// Edge path generator. Most edges are straight; two need curved routing
+// to avoid passing through an intermediate node:
+//   - claim → factcheck bows right around retrieval
+//   - transcription → retrieval arcs down under claim's column
+function edgePath(a: NodeId, b: NodeId): string {
+  const na = NODES[a];
+  const nb = NODES[b];
+
+  if (a === 'claim' && b === 'factcheck') {
+    // Claim (280,80) and factcheck (280,380) share a column; retrieval
+    // (280,230) sits between them. Bow the curve 110px to the right so
+    // the apex (x ≈ 335) clears retrieval's right edge (x = 322).
+    const startX = na.cx;
+    const startY = na.cy + na.r;
+    const endX = nb.cx;
+    const endY = nb.cy - nb.r - 4;
+    const ctrlX = na.cx + 110;
+    const ctrlY = (startY + endY) / 2;
+    return `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${endX} ${endY}`;
+  }
+
+  if (a === 'transcription' && b === 'retrieval') {
+    // Horizontal at y=230 otherwise; arc downward so this edge is
+    // visually distinct from claim → retrieval above it.
+    const startX = na.cx + na.r;
+    const startY = na.cy;
+    const endX = nb.cx - nb.r - 4;
+    const endY = nb.cy;
+    const ctrlX = (startX + endX) / 2;
+    const ctrlY = startY + 60;
+    return `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${endX} ${endY}`;
+  }
+
+  const { x1, y1, x2, y2 } = edgeEndpoints(a, b);
+  return `M ${x1} ${y1} L ${x2} ${y2}`;
+}
+
 function StatusPill({ status }: { status: 'live' | 'scripted' }) {
   const isLive = status === 'live';
   return (
@@ -426,14 +463,11 @@ export default function ArchitectureExplorer() {
               <g>
                 {EDGES.map(([a, b]) => {
                   const hi = isEdgeHighlighted(a, b);
-                  const { x1, y1, x2, y2 } = edgeEndpoints(a, b);
                   return (
-                    <motion.line
+                    <motion.path
                       key={`${a}-${b}`}
-                      x1={x1}
-                      y1={y1}
-                      x2={x2}
-                      y2={y2}
+                      d={edgePath(a, b)}
+                      fill="none"
                       strokeWidth={hi ? 1.5 : 1}
                       markerEnd={`url(#${hi ? 'arrowhead-active' : 'arrowhead-muted'})`}
                       animate={{
