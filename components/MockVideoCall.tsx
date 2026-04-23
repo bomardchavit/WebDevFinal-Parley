@@ -18,24 +18,26 @@ export default function MockVideoCall() {
 
       {/* Video area */}
       <div className="relative aspect-[16/10] bg-gradient-to-br from-[#1a2230] via-[#151B24] to-[#0f1419] flex items-center justify-center">
-        {/* Opposing counsel avatar */}
+        {/* Opposing counsel: single merged head+shoulders silhouette, ~45% of tile height */}
         <svg
           viewBox="0 0 200 200"
-          className="h-[70%] w-auto"
+          preserveAspectRatio="xMidYMid meet"
+          className="h-[45%] w-auto"
           aria-label="Opposing counsel avatar (stylized)"
         >
           <defs>
-            <radialGradient id="avatarGrad" cx="50%" cy="35%" r="60%">
+            <radialGradient id="avatarGrad" cx="50%" cy="30%" r="65%">
               <stop offset="0%" stopColor="#5a6578" />
               <stop offset="65%" stopColor="#3a4455" />
               <stop offset="100%" stopColor="#2A3240" />
             </radialGradient>
           </defs>
-          <circle cx="100" cy="78" r="34" fill="url(#avatarGrad)" />
+          {/* Shoulders first, so head overlaps cleanly on top */}
           <path
-            d="M44,200 Q44,134 100,134 Q156,134 156,200 Z"
+            d="M20,200 Q20,75 100,75 Q180,75 180,200 Z"
             fill="url(#avatarGrad)"
           />
+          <circle cx="100" cy="50" r="30" fill="url(#avatarGrad)" />
         </svg>
 
         {/* Name overlay with live dot */}
@@ -47,13 +49,18 @@ export default function MockVideoCall() {
         </div>
 
         {/* PIP "you" tile */}
-        <div className="absolute bottom-3 right-3 w-[20%] max-w-[140px] aspect-[4/3] bg-ink border border-hairline rounded-md overflow-hidden shadow-lg shadow-black/40">
+        <div className="absolute bottom-3 right-3 w-[180px] h-[120px] bg-ink border border-hairline rounded-md overflow-hidden shadow-lg shadow-black/40">
           <div className="relative w-full h-full bg-gradient-to-br from-[#151B24] to-[#0d1117] flex items-center justify-center">
-            <svg viewBox="0 0 100 100" className="h-[70%] w-auto opacity-80" aria-hidden>
-              <circle cx="50" cy="38" r="13" fill="#3a4455" />
-              <path d="M22,100 Q22,66 50,66 Q78,66 78,100 Z" fill="#3a4455" />
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="xMidYMid meet"
+              className="h-[55%] w-auto opacity-80"
+              aria-hidden
+            >
+              <path d="M12,100 Q12,46 50,46 Q88,46 88,100 Z" fill="#3a4455" />
+              <circle cx="50" cy="32" r="15" fill="#3a4455" />
             </svg>
-            <span className="absolute bottom-1 left-1.5 font-sans text-[8px] tracking-wide text-paper/80">
+            <span className="absolute bottom-1.5 left-2 font-sans text-[10px] tracking-wide text-paper/80 whitespace-nowrap">
               You • Meridian Logistics
             </span>
           </div>

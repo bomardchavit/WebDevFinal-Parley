@@ -1,11 +1,13 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import MockVideoCall from '@/components/MockVideoCall';
 import SidePanel from '@/components/sidepanel/SidePanel';
 import { useTimeline } from '@/lib/timeline';
 
 export default function ColdOpen() {
+  const reducedMotion = useReducedMotion() ?? false;
   const { state } = useTimeline({
     url: '/cold-open-timeline.json',
     autoplay: true,
@@ -14,15 +16,17 @@ export default function ColdOpen() {
 
   return (
     <section className="relative min-h-screen bg-ink text-paper overflow-hidden">
+      {/* Logotype block */}
       <div className="absolute top-6 left-8 z-10 pointer-events-none">
-        <div className="font-serif text-[20px] leading-none text-paper">
+        <div className="font-serif text-[22px] leading-tight text-paper">
           Parley
         </div>
-        <div className="font-sans text-[12px] text-muted mt-1.5 max-w-[280px]">
+        <div className="font-sans text-[9px] leading-tight tracking-wide text-muted mt-0.5 max-w-[240px]">
           Your AI co-counsel for live negotiations.
         </div>
       </div>
 
+      {/* Main two-column */}
       <div className="min-h-screen flex items-center justify-center gap-8 px-8 py-24">
         <div className="flex-1 max-w-[720px]">
           <MockVideoCall />
@@ -32,9 +36,22 @@ export default function ColdOpen() {
         </div>
       </div>
 
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-muted pointer-events-none">
-        <span className="text-[9px] tracking-[0.22em] uppercase">Scroll</span>
-        <ChevronDown size={14} />
+      {/* Scroll cue */}
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center text-muted pointer-events-none">
+        <span className="text-[9px] tracking-[0.22em] uppercase leading-none">
+          Scroll
+        </span>
+        <motion.div
+          className="mt-1"
+          animate={reducedMotion ? undefined : { y: [0, 3, 0] }}
+          transition={
+            reducedMotion
+              ? undefined
+              : { duration: 2, repeat: Infinity, ease: 'easeInOut' }
+          }
+        >
+          <ChevronDown size={14} />
+        </motion.div>
       </div>
     </section>
   );
