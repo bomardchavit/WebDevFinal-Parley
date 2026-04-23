@@ -1,0 +1,22 @@
+{
+  "duration_ms": 30000,
+  "events": [
+    { "t_ms": 0, "type": "transcript", "payload": { "speaker": "opposing", "text": "Counselor, let's not pretend this is complicated." } },
+    { "t_ms": 2400, "type": "transcript", "payload": { "speaker": "opposing", "text": "Ms. Hawthorne spent eighteen months at the Meridian warehouse watching conditions deteriorate, and she has the paperwork to prove it." } },
+    { "t_ms": 5000, "type": "bluff", "payload": { "score": 34, "dominantSignal": "neutral" } },
+    { "t_ms": 5800, "type": "transcript", "payload": { "speaker": "opposing", "text": "Given the documented safety violations at that facility, four point two million is, frankly, conservative." } },
+    { "t_ms": 6400, "type": "claim", "payload": { "id": "c1", "text": "Documented safety violations at the Meridian warehouse." } },
+    { "t_ms": 8200, "type": "evidence", "payload": { "id": "e1", "claimId": "c1", "documentName": "OSHA Inspection Summary", "pageRef": "§3, p. 4", "snippet": "No willful or serious violations were cited during the Q2 2023 inspection of the Meridian Logistics warehouse facility. One recordkeeping citation was issued and resolved within thirty days.", "score": 3 } },
+    { "t_ms": 9800, "type": "transcript", "payload": { "speaker": "user", "text": "Which violations, specifically, and in what period?" } },
+    { "t_ms": 10600, "type": "bluff", "payload": { "score": 62, "dominantSignal": "gaze_shiftiness" } },
+    { "t_ms": 12000, "type": "verdict", "payload": { "id": "v1", "claimId": "c1", "claimText": "Documented safety violations at the Meridian warehouse.", "status": "DISPUTED", "rationale": "The official OSHA record for Q2 2023 shows no willful or serious violations cited at the facility. One minor recordkeeping citation was issued and resolved.", "sourceTitle": "OSHA Inspection Summary, Q2 2023", "sourceUrl": "https://www.osha.gov/" } },
+    { "t_ms": 13400, "type": "transcript", "payload": { "speaker": "opposing", "text": "The Q2 2023 inspection. It's in discovery — your team has the file." } },
+    { "t_ms": 15600, "type": "transcript", "payload": { "speaker": "opposing", "text": "And there is the termination itself. She was fired without cause, without process, and without severance." } },
+    { "t_ms": 17400, "type": "claim", "payload": { "id": "c2", "text": "Hawthorne was terminated without cause." } },
+    { "t_ms": 18800, "type": "evidence", "payload": { "id": "e2", "claimId": "c2", "documentName": "Meridian Employment Contract", "pageRef": "§4.2, p. 7", "snippet": "Employment may be terminated for cause — including repeated failure to follow documented safety protocols — without severance or notice beyond that required by statute.", "score": 2 } },
+    { "t_ms": 21000, "type": "transcript", "payload": { "speaker": "user", "text": "We'll come back to the contract. Before that — where does the four point two come from?" } },
+    { "t_ms": 24000, "type": "bluff", "payload": { "score": 48, "dominantSignal": "baseline_deviation" } },
+    { "t_ms": 25400, "type": "transcript", "payload": { "speaker": "opposing", "text": "Eighteen months of lost wages. Emotional distress. Punitive damages for the retaliatory conduct." } },
+    { "t_ms": 28200, "type": "transcript", "payload": { "speaker": "user", "text": "Let's take those one at a time." } }
+  ]
+}
