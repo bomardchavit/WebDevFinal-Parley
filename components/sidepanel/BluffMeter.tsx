@@ -1,3 +1,6 @@
+'use client';
+
+import { motion, useReducedMotion } from 'framer-motion';
 import type { BluffSample } from './types';
 
 type Props = { sample: BluffSample | null };
@@ -10,9 +13,14 @@ const SIGNAL_LABEL: Record<BluffSample['dominantSignal'], string> = {
 };
 
 export default function BluffMeter({ sample }: Props) {
+  const reducedMotion = useReducedMotion() ?? false;
   const score = sample?.score ?? 0;
   const signal = sample?.dominantSignal ?? 'neutral';
   const clamped = Math.max(0, Math.min(100, score));
+
+  const transition = reducedMotion
+    ? { duration: 0 }
+    : ({ type: 'spring', stiffness: 180, damping: 22 } as const);
 
   return (
     <div className="h-full flex flex-col justify-between">
@@ -26,9 +34,11 @@ export default function BluffMeter({ sample }: Props) {
       </div>
 
       <div className="relative h-[6px] rounded-full bg-hairline overflow-hidden">
-        <div
-          className="absolute top-0 left-0 h-full bg-paper rounded-full transition-[width] duration-500"
-          style={{ width: `${clamped}%` }}
+        <motion.div
+          className="absolute top-0 left-0 h-full w-full bg-paper rounded-full origin-left"
+          initial={false}
+          animate={{ scaleX: clamped / 100 }}
+          transition={transition}
         />
       </div>
 

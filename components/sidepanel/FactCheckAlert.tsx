@@ -31,7 +31,7 @@ export default function FactCheckAlert({ data }: Props) {
       {data.sourceUrl && (
         <a
           href={data.sourceUrl}
-          className="font-sans text-[11px] text-accent underline underline-offset-2 mt-0.5"
+          className="font-sans text-[11px] text-accent underline underline-offset-2 decoration-1 decoration-accent rounded-sm mt-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           target="_blank"
           rel="noopener noreferrer"
         >
