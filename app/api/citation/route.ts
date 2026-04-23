@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
-import { getAnthropic } from '@/lib/anthropic';
+import {
+  FunctionCallingConfigMode,
+  Type,
+  type FunctionDeclaration,
+} from '@google/genai';
+import { GEMINI_FLASH, getGemini } from '@/lib/gemini';
 import { searchOpinions, type CourtListenerResult } from '@/lib/courtlistener';
 import { getClientIp, rateLimit } from '@/lib/ratelimit';
 import { CitationRequest, CitationVerdict } from '@/lib/validators';
@@ -7,20 +12,18 @@ import { CitationRequest, CitationVerdict } from '@/lib/validators';
 export const runtime = 'nodejs';
 export const maxDuration = 15;
 
-const HAIKU = 'claude-haiku-4-5-20251001';
-
-const VERDICT_TOOL = {
+const VERDICT: FunctionDeclaration = {
   name: 'classify_citation',
   description:
     'Classify whether the case supports, contradicts, or is ambiguous for the user-asserted claim.',
-  input_schema: {
-    type: 'object' as const,
+  parameters: {
+    type: Type.OBJECT,
     properties: {
       status: {
-        type: 'string',
+        type: Type.STRING,
         enum: ['VERIFIED', 'DISPUTED', 'NEEDS_CONTEXT'],
       },
-      rationale: { type: 'string' },
+      rationale: { type: Type.STRING },
     },
     required: ['status', 'rationale'],
   },
@@ -56,8 +59,7 @@ const FALLBACK_HIT: CourtListenerResult = {
 };
 
 export async function POST(req: Request) {
-  const ip = getClientIp(req);
-  const rl = rateLimit(ip, 'citation');
+  const rl = rateLimit(getClientIp(req), 'citation');
   if (!rl.allowed) {
     return NextResponse.json(
       { error: 'Rate limit exceeded' },
@@ -118,16 +120,10 @@ export async function POST(req: Request) {
   }
 
   try {
-    const anthropic = getAnthropic();
-    const resp = await anthropic.messages.create({
-      model: HAIKU,
-      max_tokens: 512,
-      tools: [VERDICT_TOOL],
-      tool_choice: { type: 'tool', name: 'classify_citation' },
-      messages: [
-        {
-          role: 'user',
-          content: `You assess whether a litigator's one-sentence claim about a case is supported by that case's known metadata.
+    const ai = getGemini();
+    const resp = await ai.models.generateContent({
+      model: GEMINI_FLASH,
+      contents: `You assess whether a litigator's one-sentence claim about a case is supported by that case's known metadata.
 
 You are NOT reading the full opinion. Base your verdict only on the case identity + the claim.
 
@@ -148,16 +144,23 @@ ${claimAbout}
 """
 
 Return via the classify_citation tool.`,
+      config: {
+        temperature: 0.1,
+        maxOutputTokens: 512,
+        tools: [{ functionDeclarations: [VERDICT] }],
+        toolConfig: {
+          functionCallingConfig: {
+            mode: FunctionCallingConfigMode.ANY,
+            allowedFunctionNames: ['classify_citation'],
+          },
         },
-      ],
+      },
     });
 
-    const toolBlock = resp.content.find(
-      (b): b is Extract<typeof b, { type: 'tool_use' }> => b.type === 'tool_use',
-    );
-    if (!toolBlock) throw new Error('Model did not return tool_use');
+    const call = resp.functionCalls?.[0];
+    if (!call?.args) throw new Error('Model did not return a function call');
 
-    const verdict = CitationVerdict.safeParse(toolBlock.input);
+    const verdict = CitationVerdict.safeParse(call.args);
     if (!verdict.success) throw new Error('Verdict failed schema validation');
 
     return NextResponse.json({

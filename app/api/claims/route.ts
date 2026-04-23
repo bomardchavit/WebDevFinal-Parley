@@ -1,32 +1,40 @@
 import { NextResponse } from 'next/server';
-import { getAnthropic } from '@/lib/anthropic';
+import {
+  FunctionCallingConfigMode,
+  Type,
+  type FunctionDeclaration,
+} from '@google/genai';
+import { GEMINI_FLASH, getGemini } from '@/lib/gemini';
 import { getClientIp, rateLimit } from '@/lib/ratelimit';
 import { ClaimsRequest, ClaimsResponse } from '@/lib/validators';
 
 export const runtime = 'nodejs';
 export const maxDuration = 15;
 
-const MODEL = 'claude-opus-4-7';
-
-const EXTRACT_CLAIMS_TOOL = {
+const EXTRACT_CLAIMS: FunctionDeclaration = {
   name: 'extract_claims',
   description:
     'Return the list of verifiable claims extracted from a transcript segment.',
-  input_schema: {
-    type: 'object' as const,
+  parameters: {
+    type: Type.OBJECT,
     properties: {
       claims: {
-        type: 'array',
+        type: Type.ARRAY,
         items: {
-          type: 'object',
+          type: Type.OBJECT,
           properties: {
-            text: { type: 'string' },
+            text: { type: Type.STRING },
             type: {
-              type: 'string',
+              type: Type.STRING,
               enum: ['numerical', 'citation', 'event', 'assertion'],
             },
-            entities: { type: 'array', items: { type: 'string' } },
-            priority: { type: 'integer', enum: [1, 2, 3] },
+            entities: { type: Type.ARRAY, items: { type: Type.STRING } },
+            priority: {
+              type: Type.INTEGER,
+              minimum: 1,
+              maximum: 3,
+              description: '1 = low, 2 = medium, 3 = high stakes if wrong',
+            },
           },
           required: ['text', 'type', 'entities', 'priority'],
         },
@@ -62,8 +70,7 @@ ${segment}
 }
 
 export async function POST(req: Request) {
-  const ip = getClientIp(req);
-  const rl = rateLimit(ip, 'claims');
+  const rl = rateLimit(getClientIp(req), 'claims');
   if (!rl.allowed) {
     return NextResponse.json(
       { error: 'Rate limit exceeded' },
@@ -87,23 +94,29 @@ export async function POST(req: Request) {
   }
 
   try {
-    const anthropic = getAnthropic();
-    const response = await anthropic.messages.create({
-      model: MODEL,
-      max_tokens: 1024,
-      tools: [EXTRACT_CLAIMS_TOOL],
-      tool_choice: { type: 'tool', name: 'extract_claims' },
-      messages: [{ role: 'user', content: buildPrompt(parsed.data.segment) }],
+    const ai = getGemini();
+    const response = await ai.models.generateContent({
+      model: GEMINI_FLASH,
+      contents: buildPrompt(parsed.data.segment),
+      config: {
+        temperature: 0.1,
+        maxOutputTokens: 1024,
+        tools: [{ functionDeclarations: [EXTRACT_CLAIMS] }],
+        toolConfig: {
+          functionCallingConfig: {
+            mode: FunctionCallingConfigMode.ANY,
+            allowedFunctionNames: ['extract_claims'],
+          },
+        },
+      },
     });
 
-    const toolBlock = response.content.find(
-      (b): b is Extract<typeof b, { type: 'tool_use' }> => b.type === 'tool_use',
-    );
-    if (!toolBlock) {
-      throw new Error('Model did not return tool_use');
+    const call = response.functionCalls?.[0];
+    if (!call?.args) {
+      throw new Error('Model did not return a function call');
     }
 
-    const validated = ClaimsResponse.safeParse(toolBlock.input);
+    const validated = ClaimsResponse.safeParse(call.args);
     if (!validated.success) {
       throw new Error('Tool output failed schema validation');
     }

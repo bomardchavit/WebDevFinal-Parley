@@ -5,7 +5,7 @@ import { RetrieveRequest, type RetrieveCard } from '@/lib/validators';
 export const runtime = 'nodejs';
 export const maxDuration = 15;
 
-// TODO: replace with real pgvector query in 5B
+// TODO: replace with real pgvector query in 5B (gemini-embedding-001 + Gemini 2.5 Flash rerank)
 const SAMPLE_CARDS: RetrieveCard[] = [
   {
     documentName: 'OSHA Inspection Report #2023-MER-041',
