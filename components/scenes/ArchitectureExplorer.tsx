@@ -1,6 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { MousePointerClick } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 
 type NodeId =
@@ -97,13 +98,13 @@ const COMPONENTS: Record<NodeId, ComponentInfo> = {
 type NodeSpec = { cx: number; cy: number; r: number; label: string };
 
 const NODES: Record<NodeId, NodeSpec> = {
-  capture: { cx: 60, cy: 80, r: 36, label: 'Capture' },
-  transcription: { cx: 60, cy: 230, r: 36, label: 'Transcription' },
-  claim: { cx: 260, cy: 80, r: 36, label: 'Claim Detection' },
-  retrieval: { cx: 260, cy: 230, r: 36, label: 'Retrieval' },
-  factcheck: { cx: 260, cy: 380, r: 36, label: 'Fact-Check' },
-  synthesis: { cx: 480, cy: 230, r: 36, label: 'Synthesis' },
-  ui: { cx: 640, cy: 230, r: 50, label: 'UI' },
+  capture: { cx: 80, cy: 80, r: 42, label: 'Capture' },
+  transcription: { cx: 80, cy: 230, r: 42, label: 'Transcription' },
+  claim: { cx: 280, cy: 80, r: 42, label: 'Claim Detection' },
+  retrieval: { cx: 280, cy: 230, r: 42, label: 'Retrieval' },
+  factcheck: { cx: 280, cy: 380, r: 42, label: 'Fact-Check' },
+  synthesis: { cx: 500, cy: 230, r: 42, label: 'Synthesis' },
+  ui: { cx: 660, cy: 230, r: 56, label: 'UI' },
 };
 
 const EDGES: Array<[NodeId, NodeId]> = [
@@ -118,20 +119,39 @@ const EDGES: Array<[NodeId, NodeId]> = [
 ];
 
 const NODE_IDS = Object.keys(NODES) as NodeId[];
+const LIVE_IDS = NODE_IDS.filter((id) => COMPONENTS[id].status === 'live');
+const SCRIPTED_IDS = NODE_IDS.filter((id) => COMPONENTS[id].status === 'scripted');
 
-const DIM_FILL = '#2A3142';
-const ACTIVE_FILL = '#0D1117';
 const ACCENT = '#8B0000';
-const MUTED_STROKE = '#6B6B6B';
+const MUTED = '#6B6B6B';
+
+// Pull endpoints back along the edge vector by the node's radius so the
+// arrowhead tip touches the circle boundary instead of disappearing
+// behind the destination node.
+function edgeEndpoints(a: NodeId, b: NodeId) {
+  const na = NODES[a];
+  const nb = NODES[b];
+  const dx = nb.cx - na.cx;
+  const dy = nb.cy - na.cy;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  return {
+    x1: na.cx + ux * na.r,
+    y1: na.cy + uy * na.r,
+    x2: nb.cx - ux * (nb.r + 4),
+    y2: nb.cy - uy * (nb.r + 4),
+  };
+}
 
 function StatusPill({ status }: { status: 'live' | 'scripted' }) {
   const isLive = status === 'live';
   return (
     <span
-      className={`font-mono text-[10px] uppercase tracking-[0.18em] px-1.5 py-0.5 rounded ${
+      className={`font-mono text-[10px] uppercase tracking-[0.18em] px-2 py-0.5 rounded-full ${
         isLive
-          ? 'bg-verified/15 text-verified border border-verified/40'
-          : 'bg-unverified/15 text-unverified border border-unverified/40'
+          ? 'bg-green-900/30 text-green-400'
+          : 'bg-amber-900/30 text-amber-400'
       }`}
     >
       {isLive ? 'Live' : 'Scripted'}
@@ -139,7 +159,7 @@ function StatusPill({ status }: { status: 'live' | 'scripted' }) {
   );
 }
 
-function NodeCircle({
+function NodeGroup({
   id,
   node,
   isActive,
@@ -155,7 +175,8 @@ function NodeCircle({
   reducedMotion: boolean;
 }) {
   const status = COMPONENTS[id].status;
-  const pillColor = status === 'live' ? '#2E7D32' : '#B58900';
+  const pillFill = status === 'live' ? '#4ADE80' : '#FBBF24';
+  const pillBg = status === 'live' ? 'rgba(20,83,45,0.55)' : 'rgba(120,53,15,0.55)';
   const [hover, setHover] = useState(false);
 
   const scale = isActive ? 1 : hover ? 1.05 : 1;
@@ -165,7 +186,7 @@ function NodeCircle({
 
   return (
     <motion.g
-      style={{ cursor: 'pointer', transformOrigin: `${node.cx}px ${node.cy}px` }}
+      style={{ cursor: 'pointer', transformOrigin: `${node.cx}px ${node.cy}px`, outline: 'none' }}
       animate={{ opacity: isDimmed ? 0.35 : 1, scale }}
       transition={transition}
       onHoverStart={() => setHover(true)}
@@ -181,21 +202,25 @@ function NodeCircle({
           onSelect(id);
         }
       }}
+      focusable="false"
     >
+      {/* Base circle: radial gradient fill, swaps default→active; stroke
+          tweens muted→accent and 1px→2px via framer-motion. */}
       <motion.circle
         cx={node.cx}
         cy={node.cy}
         r={node.r}
+        fill={`url(#node-gradient-${isActive ? 'active' : 'default'})`}
         animate={{
-          fill: isActive ? ACTIVE_FILL : DIM_FILL,
-          stroke: isActive ? ACCENT : MUTED_STROKE,
+          stroke: isActive ? ACCENT : MUTED,
           strokeWidth: isActive ? 2 : 1,
         }}
         transition={transition}
       />
+
       <text
         x={node.cx}
-        y={node.cy + node.r + 20}
+        y={node.cy + node.r + 22}
         textAnchor="middle"
         className={`font-sans text-[13px] uppercase tracking-[0.14em] ${
           isActive ? 'fill-paper' : 'fill-muted'
@@ -204,21 +229,40 @@ function NodeCircle({
       >
         {node.label}
       </text>
+
       <AnimatePresence>
         {isActive && (
-          <motion.text
-            x={node.cx}
-            y={node.cy + node.r + 36}
-            textAnchor="middle"
-            initial={{ opacity: 0, y: node.cy + node.r + 30 }}
-            animate={{ opacity: 1, y: node.cy + node.r + 36 }}
-            exit={{ opacity: 0 }}
-            transition={transition}
-            className="font-mono text-[10px] uppercase tracking-[0.18em]"
-            style={{ fill: pillColor, pointerEvents: 'none' }}
+          <motion.g
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={reducedMotion ? { duration: 0 } : { duration: 0.2 }}
+            style={{ pointerEvents: 'none' }}
           >
-            {status === 'live' ? 'LIVE' : 'SCRIPTED'}
-          </motion.text>
+            <rect
+              x={node.cx - 32}
+              y={node.cy + node.r + 32}
+              rx={8}
+              ry={8}
+              width={64}
+              height={16}
+              fill={pillBg}
+            />
+            <text
+              x={node.cx}
+              y={node.cy + node.r + 43}
+              textAnchor="middle"
+              className="font-mono"
+              style={{
+                fill: pillFill,
+                fontSize: '10px',
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
+              }}
+            >
+              {status === 'live' ? 'Live' : 'Scripted'}
+            </text>
+          </motion.g>
         )}
       </AnimatePresence>
     </motion.g>
@@ -227,14 +271,47 @@ function NodeCircle({
 
 function DefaultPanel() {
   return (
-    <div className="flex items-start gap-3">
-      <p className="font-serif italic text-[15px] text-paper/60 leading-relaxed">
-        Select a component on the left to see what it does, what&rsquo;s behind it, and whether
-        it&rsquo;s live in this showcase.
+    <div className="flex flex-col gap-4">
+      <header className="flex items-center gap-2">
+        <MousePointerClick size={16} className="text-muted shrink-0" aria-hidden />
+        <span className="font-sans text-[14px] text-muted">Click any component</span>
+      </header>
+
+      <ol className="flex flex-col gap-1.5">
+        {LIVE_IDS.map((id, i) => (
+          <li key={id} className="flex items-center gap-2.5">
+            <span className="font-mono text-[11px] text-muted w-4 text-right">{i + 1}.</span>
+            <span
+              className="w-1.5 h-1.5 rounded-full bg-green-400 shrink-0"
+              aria-hidden
+            />
+            <span className="font-sans text-[13px] text-paper/85">
+              {COMPONENTS[id].title}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <hr className="border-hairline" />
+
+      <ol className="flex flex-col gap-1.5">
+        {SCRIPTED_IDS.map((id, i) => (
+          <li key={id} className="flex items-center gap-2.5">
+            <span className="font-mono text-[11px] text-muted w-4 text-right">{i + 1}.</span>
+            <span
+              className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
+              aria-hidden
+            />
+            <span className="font-sans text-[13px] text-paper/85">
+              {COMPONENTS[id].title}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <p className="font-mono text-[11px] text-muted pt-3 border-t border-hairline mt-1">
+        &rarr; Start with Retrieval — that&rsquo;s the most technically interesting one.
       </p>
-      <span aria-hidden className="font-serif text-[22px] text-paper/40 shrink-0">
-        &larr;
-      </span>
     </div>
   );
 }
@@ -293,29 +370,76 @@ export default function ArchitectureExplorer() {
         </p>
 
         <div className="flex flex-col lg:flex-row gap-10 items-start">
-          <div className="flex-1 min-w-0 max-w-[700px] w-full">
+          <div className="flex-1 min-w-0 max-w-[740px] w-full">
             <svg
-              viewBox="0 0 700 460"
+              viewBox="0 0 740 460"
               className="w-full h-auto"
               role="img"
               aria-label="Parley architecture diagram. Seven nodes connected left-to-right."
             >
+              <defs>
+                <pattern
+                  id="grid-dots"
+                  x="0"
+                  y="0"
+                  width="40"
+                  height="40"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <circle cx="1" cy="1" r="1" fill="#1A1F2E" />
+                </pattern>
+                <radialGradient id="node-gradient-default" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#2A3142" />
+                  <stop offset="100%" stopColor="#1A1F2E" />
+                </radialGradient>
+                <radialGradient id="node-gradient-active" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#1A1F2E" />
+                  <stop offset="100%" stopColor="#0D1117" />
+                </radialGradient>
+                <marker
+                  id="arrowhead-muted"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill={MUTED} />
+                </marker>
+                <marker
+                  id="arrowhead-active"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill={ACCENT} />
+                </marker>
+              </defs>
+
+              {/* Faint grid — grounds the diagram as a technical schematic. */}
+              <rect width="740" height="460" fill="url(#grid-dots)" />
+
               <g>
                 {EDGES.map(([a, b]) => {
-                  const na = NODES[a];
-                  const nb = NODES[b];
                   const hi = isEdgeHighlighted(a, b);
+                  const { x1, y1, x2, y2 } = edgeEndpoints(a, b);
                   return (
                     <motion.line
                       key={`${a}-${b}`}
-                      x1={na.cx}
-                      y1={na.cy}
-                      x2={nb.cx}
-                      y2={nb.cy}
-                      stroke={hi ? ACCENT : MUTED_STROKE}
+                      x1={x1}
+                      y1={y1}
+                      x2={x2}
+                      y2={y2}
                       strokeWidth={hi ? 1.5 : 1}
-                      strokeDasharray="4 4"
-                      animate={{ opacity: activeNode === null ? 0.55 : hi ? 1 : 0.2 }}
+                      markerEnd={`url(#${hi ? 'arrowhead-active' : 'arrowhead-muted'})`}
+                      animate={{
+                        stroke: hi ? ACCENT : MUTED,
+                        opacity: activeNode === null ? 0.25 : hi ? 0.8 : 0.15,
+                      }}
                       transition={reducedMotion ? { duration: 0 } : { duration: 0.2 }}
                     />
                   );
@@ -324,7 +448,7 @@ export default function ArchitectureExplorer() {
 
               <g>
                 {NODE_IDS.map((id) => (
-                  <NodeCircle
+                  <NodeGroup
                     key={id}
                     id={id}
                     node={NODES[id]}
@@ -345,7 +469,7 @@ export default function ArchitectureExplorer() {
 
           <aside className="w-full lg:w-[360px] lg:shrink-0">
             <div className="lg:sticky lg:top-24">
-              <div className="border border-hairline bg-card rounded-md p-6 min-h-[360px]">
+              <div className="border border-hairline bg-card rounded-md p-6 min-h-[420px]">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeNode ?? 'default'}
@@ -364,9 +488,9 @@ export default function ArchitectureExplorer() {
 
         <p className="font-sans text-[13px] text-muted mt-16">
           Of seven components:{' '}
-          <span className="text-verified">4 live</span>
+          <span className="text-green-400">4 live</span>
           {' · '}
-          <span className="text-unverified">3 scripted</span>
+          <span className="text-amber-400">3 scripted</span>
           {' · '}
           <span className="text-paper/70">0 faked</span>
         </p>
