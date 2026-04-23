@@ -17,6 +17,8 @@ const config: Config = {
         disputed: "#C62828",
         unverified: "#B58900",
         context: "#5B6FB9",
+        card: "#151B24",
+        hairline: "#2A3240",
       },
       fontFamily: {
         serif: ["var(--font-fraunces)", "Georgia", "serif"],
