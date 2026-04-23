@@ -1,8 +1,9 @@
 import 'server-only';
 import { GoogleGenAI } from '@google/genai';
 
-export const GEMINI_FLASH = 'gemini-2.5-flash';
-export const GEMINI_EMBED = 'gemini-embedding-001';
+export const TEXT_MODEL = 'gemini-2.5-flash';
+export const EMBED_MODEL = 'gemini-embedding-001';
+export const EMBED_DIM = 768;
 
 let client: GoogleGenAI | null = null;
 

@@ -1,47 +1,33 @@
 import { NextResponse } from 'next/server';
-import {
-  FunctionCallingConfigMode,
-  Type,
-  type FunctionDeclaration,
-} from '@google/genai';
-import { GEMINI_FLASH, getGemini } from '@/lib/gemini';
+import { Type } from '@google/genai';
+import { getGemini, TEXT_MODEL } from '@/lib/gemini';
 import { getClientIp, rateLimit } from '@/lib/ratelimit';
 import { ClaimsRequest, ClaimsResponse } from '@/lib/validators';
 
 export const runtime = 'nodejs';
 export const maxDuration = 15;
 
-const EXTRACT_CLAIMS: FunctionDeclaration = {
-  name: 'extract_claims',
-  description:
-    'Return the list of verifiable claims extracted from a transcript segment.',
-  parameters: {
-    type: Type.OBJECT,
-    properties: {
-      claims: {
-        type: Type.ARRAY,
-        items: {
-          type: Type.OBJECT,
-          properties: {
-            text: { type: Type.STRING },
-            type: {
-              type: Type.STRING,
-              enum: ['numerical', 'citation', 'event', 'assertion'],
-            },
-            entities: { type: Type.ARRAY, items: { type: Type.STRING } },
-            priority: {
-              type: Type.INTEGER,
-              minimum: 1,
-              maximum: 3,
-              description: '1 = low, 2 = medium, 3 = high stakes if wrong',
-            },
+const CLAIMS_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    claims: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          text: { type: Type.STRING },
+          type: {
+            type: Type.STRING,
+            enum: ['numerical', 'citation', 'event', 'assertion'],
           },
-          required: ['text', 'type', 'entities', 'priority'],
+          entities: { type: Type.ARRAY, items: { type: Type.STRING } },
+          priority: { type: Type.NUMBER, minimum: 1, maximum: 3 },
         },
+        required: ['text', 'type', 'entities', 'priority'],
       },
     },
-    required: ['claims'],
   },
+  required: ['claims'],
 };
 
 function buildPrompt(segment: string): string {
@@ -61,7 +47,7 @@ For each claim extract: text (standalone sentence), type, entities
 (the proper nouns that identify it), priority (1 low to 3 high, based on
 how consequential being wrong would be in a negotiation).
 
-Return via the extract_claims tool. If no claims, return { "claims": [] }.
+Return a JSON object with shape { claims: [...] }. If no claims, return { claims: [] }.
 
 Transcript segment:
 """
@@ -96,29 +82,24 @@ export async function POST(req: Request) {
   try {
     const ai = getGemini();
     const response = await ai.models.generateContent({
-      model: GEMINI_FLASH,
+      model: TEXT_MODEL,
       contents: buildPrompt(parsed.data.segment),
       config: {
-        temperature: 0.1,
-        maxOutputTokens: 1024,
-        tools: [{ functionDeclarations: [EXTRACT_CLAIMS] }],
-        toolConfig: {
-          functionCallingConfig: {
-            mode: FunctionCallingConfigMode.ANY,
-            allowedFunctionNames: ['extract_claims'],
-          },
-        },
+        temperature: 0.2,
+        maxOutputTokens: 2048,
+        thinkingConfig: { thinkingBudget: 0 },
+        responseMimeType: 'application/json',
+        responseSchema: CLAIMS_SCHEMA,
       },
     });
 
-    const call = response.functionCalls?.[0];
-    if (!call?.args) {
-      throw new Error('Model did not return a function call');
-    }
+    const text = response.text;
+    if (!text) throw new Error('Empty model response');
 
-    const validated = ClaimsResponse.safeParse(call.args);
+    const parsedJson = JSON.parse(text);
+    const validated = ClaimsResponse.safeParse(parsedJson);
     if (!validated.success) {
-      throw new Error('Tool output failed schema validation');
+      throw new Error('Response failed schema validation');
     }
 
     return NextResponse.json({ data: validated.data });

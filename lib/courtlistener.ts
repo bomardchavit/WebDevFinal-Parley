@@ -2,7 +2,7 @@ import 'server-only';
 
 export type CourtListenerResult = {
   caseName: string;
-  absolute_url: string;
+  absoluteUrl: string;
   court: string;
   dateFiled: string | null;
 };
@@ -20,6 +20,8 @@ type RawHit = {
   dateFiled?: string;
   date_filed?: string;
 };
+
+const TOP_N = 5;
 
 export async function searchOpinions(
   query: string,
@@ -51,11 +53,11 @@ export async function searchOpinions(
   }
 
   const body = (await res.json()) as { results?: RawHit[] };
-  const raw = Array.isArray(body.results) ? body.results : [];
+  const raw = Array.isArray(body.results) ? body.results.slice(0, TOP_N) : [];
 
   const results: CourtListenerResult[] = raw.map((r) => ({
     caseName: r.caseName ?? r.case_name ?? 'Untitled',
-    absolute_url: r.absolute_url ?? '',
+    absoluteUrl: r.absolute_url ?? '',
     court: r.court_name ?? r.court ?? 'Unknown court',
     dateFiled: r.dateFiled ?? r.date_filed ?? null,
   }));
