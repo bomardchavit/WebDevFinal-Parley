@@ -1,6 +1,16 @@
+'use client';
+
+import Image from 'next/image';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Mic, Video, Share2, PhoneOff } from 'lucide-react';
 
-export default function MockVideoCall() {
+export default function MockVideoCall({
+  isSpeaking = false,
+}: {
+  isSpeaking?: boolean;
+}) {
+  const reducedMotion = useReducedMotion() ?? false;
+
   return (
     <div className="w-full bg-card border border-hairline rounded-2xl overflow-hidden flex flex-col shadow-xl shadow-black/30">
       {/* Fake window chrome */}
@@ -18,27 +28,35 @@ export default function MockVideoCall() {
 
       {/* Video area */}
       <div className="relative aspect-[16/10] bg-gradient-to-br from-[#1a2230] via-[#151B24] to-[#0f1419] flex items-center justify-center">
-        {/* Opposing counsel: single merged head+shoulders silhouette, ~45% of tile height */}
-        <svg
-          viewBox="0 0 200 200"
-          preserveAspectRatio="xMidYMid meet"
-          className="h-[45%] w-auto"
-          aria-label="Opposing counsel avatar (stylized)"
-        >
-          <defs>
-            <radialGradient id="avatarGrad" cx="50%" cy="30%" r="65%">
-              <stop offset="0%" stopColor="#5a6578" />
-              <stop offset="65%" stopColor="#3a4455" />
-              <stop offset="100%" stopColor="#2A3240" />
-            </radialGradient>
-          </defs>
-          {/* Shoulders first, so head overlaps cleanly on top */}
-          <path
-            d="M20,200 Q20,75 100,75 Q180,75 180,200 Z"
-            fill="url(#avatarGrad)"
+        {/* Opposing counsel: illustrated portrait, ~60% of tile height */}
+        <div className="relative h-[60%] aspect-square">
+          <Image
+            src="/avatars/opposing-counsel.png"
+            alt="Illustrated portrait of opposing counsel (fictional)"
+            width={360}
+            height={360}
+            priority
+            className="h-full w-full object-cover object-center rounded-xl shadow-lg shadow-black/50"
           />
-          <circle cx="100" cy="50" r="30" fill="url(#avatarGrad)" />
-        </svg>
+          {/* Speaking indicator ring */}
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute inset-[-6px] rounded-xl border-2"
+            style={{ borderColor: '#4ade80' }}
+            animate={
+              isSpeaking
+                ? reducedMotion
+                  ? { opacity: 0.7, scale: 1 }
+                  : { opacity: [0.4, 0.8, 0.4], scale: [1, 1.03, 1] }
+                : { opacity: 0, scale: 1 }
+            }
+            transition={
+              isSpeaking && !reducedMotion
+                ? { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }
+                : { duration: 0.3 }
+            }
+          />
+        </div>
 
         {/* Name overlay with live dot */}
         <div className="absolute bottom-3 left-3 flex items-center gap-2 bg-ink/70 backdrop-blur-sm px-2.5 py-1.5 rounded-md">

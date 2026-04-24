@@ -13,6 +13,8 @@ export default function ColdOpen() {
     autoplay: true,
     loop: true,
   });
+  const lastLine = state.transcript[state.transcript.length - 1];
+  const isOpposingSpeaking = lastLine?.speaker === 'opposing';
 
   return (
     <section className="relative min-h-screen bg-ink text-paper overflow-hidden">
@@ -29,7 +31,7 @@ export default function ColdOpen() {
       {/* Main two-column */}
       <div className="min-h-screen flex items-center justify-center gap-8 px-8 py-24">
         <div className="flex-1 max-w-[720px]">
-          <MockVideoCall />
+          <MockVideoCall isSpeaking={isOpposingSpeaking} />
         </div>
         <div className="shrink-0">
           <SidePanel state={state} mode="scripted" />

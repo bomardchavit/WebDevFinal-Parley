@@ -23,3 +23,7 @@ A real-time AI co-counsel for live legal negotiations. Scripted cold-open demo, 
 ## Status: M1 complete
 
 Scaffold, design tokens, fonts, and placeholder landing page in place. Timeline engine (M2) and live API sandboxes (M3) are next.
+
+## Credits
+
+- Opposing counsel portrait generated with Google Gemini using the prompt in `/public/avatars/opposing-counsel.prompt.txt`. The depicted person is fictional.
