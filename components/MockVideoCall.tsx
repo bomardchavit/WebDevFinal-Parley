@@ -4,7 +4,13 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Mic, Video, Share2, PhoneOff } from 'lucide-react';
-import type { TranscriptLine } from '@/components/sidepanel/types';
+import type {
+  EvidenceCardData,
+  TranscriptLine,
+  VerdictData,
+} from '@/components/sidepanel/types';
+import CounterEvidenceCard from '@/components/sidepanel/CounterEvidenceCard';
+import FactCheckAlert from '@/components/sidepanel/FactCheckAlert';
 
 type Claim = { id: string; text: string };
 
@@ -12,10 +18,18 @@ type Props = {
   isSpeaking?: boolean;
   latestOpposingLine?: TranscriptLine | null;
   latestClaim?: Claim | null;
+  latestEvidence?: EvidenceCardData | null;
+  latestVerdict?: VerdictData | null;
   // analyzing: only show the "parley analyzing" indicator once the timeline has
   // emitted its first transcript line — before that there's nothing to analyze.
   analyzing?: boolean;
 };
+
+// Static-ghost approach (Phase 3A): when a new evidence/verdict event fires,
+// the card materializes briefly on the video call before docking in the side
+// panel. Phase 3B (cross-pane fly animation) was skipped — the bounding-rect
+// math under AnimatePresence in the side panel produced layout-shift jank.
+const GHOST_VISIBLE_MS = 600;
 
 const CAPTION_VISIBLE_MS = 6000;
 const CLAIM_BADGE_MS = 2000;
@@ -46,6 +60,8 @@ export default function MockVideoCall({
   isSpeaking = false,
   latestOpposingLine = null,
   latestClaim = null,
+  latestEvidence = null,
+  latestVerdict = null,
   analyzing = false,
 }: Props) {
   const latestClaimId = latestClaim?.id ?? null;
@@ -87,6 +103,24 @@ export default function MockVideoCall({
       window.clearTimeout(t3);
     };
   }, [latestClaimId]);
+
+  // Ghost cards: show the most recent evidence/verdict as an overlay on the
+  // video call for 600ms after they fire, then hide (the real card stays in
+  // the side panel).
+  const [ghostEvidenceId, setGhostEvidenceId] = useState<string | null>(null);
+  const [ghostVerdictId, setGhostVerdictId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!latestEvidence) return;
+    setGhostEvidenceId(latestEvidence.id);
+    const id = window.setTimeout(() => setGhostEvidenceId(null), GHOST_VISIBLE_MS);
+    return () => window.clearTimeout(id);
+  }, [latestEvidence?.id]);
+  useEffect(() => {
+    if (!latestVerdict) return;
+    setGhostVerdictId(latestVerdict.id);
+    const id = window.setTimeout(() => setGhostVerdictId(null), GHOST_VISIBLE_MS);
+    return () => window.clearTimeout(id);
+  }, [latestVerdict?.id]);
 
   const captionText = latestOpposingLine?.text ?? '';
   const claimMatch =
@@ -220,6 +254,42 @@ export default function MockVideoCall({
               <span className="font-mono text-[10px] uppercase tracking-wider text-paper">
                 Claim detected
               </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Ghost preview of evidence/verdict cards before they dock in side panel */}
+        <AnimatePresence>
+          {ghostEvidenceId && latestEvidence && (
+            <motion.div
+              key={`ghost-evidence-${ghostEvidenceId}`}
+              className="absolute top-[14%] right-3 z-10 w-[260px] origin-top-right border border-hairline rounded-xl px-3 py-2 bg-card/95 backdrop-blur-sm shadow-lg shadow-black/40"
+              initial={
+                reducedMotion
+                  ? { opacity: 0.9 }
+                  : { opacity: 0, scale: 0.92, y: -4 }
+              }
+              animate={{ opacity: 0.9, scale: 0.85, y: 0 }}
+              exit={{ opacity: 0, scale: 0.85, x: 12 }}
+              transition={{ duration: reducedMotion ? 0 : 0.25, ease: 'easeOut' }}
+            >
+              <CounterEvidenceCard data={latestEvidence} />
+            </motion.div>
+          )}
+          {ghostVerdictId && latestVerdict && (
+            <motion.div
+              key={`ghost-verdict-${ghostVerdictId}`}
+              className="absolute top-[14%] right-3 z-10 w-[260px] origin-top-right bg-card/95 backdrop-blur-sm rounded-xl shadow-lg shadow-black/40"
+              initial={
+                reducedMotion
+                  ? { opacity: 0.9 }
+                  : { opacity: 0, scale: 0.92, y: -4 }
+              }
+              animate={{ opacity: 0.9, scale: 0.85, y: 0 }}
+              exit={{ opacity: 0, scale: 0.85, x: 12 }}
+              transition={{ duration: reducedMotion ? 0 : 0.25, ease: 'easeOut' }}
+            >
+              <FactCheckAlert data={latestVerdict} />
             </motion.div>
           )}
         </AnimatePresence>

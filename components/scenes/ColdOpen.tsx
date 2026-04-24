@@ -18,6 +18,8 @@ export default function ColdOpen() {
   const latestOpposingLine =
     [...state.transcript].reverse().find((l) => l.speaker === 'opposing') ?? null;
   const hasStarted = state.transcript.length > 0;
+  const latestEvidence = state.evidence[state.evidence.length - 1] ?? null;
+  const latestVerdict = state.verdicts[state.verdicts.length - 1] ?? null;
 
   return (
     <section className="relative min-h-screen bg-ink text-paper overflow-hidden">
@@ -38,6 +40,8 @@ export default function ColdOpen() {
             isSpeaking={isOpposingSpeaking}
             latestOpposingLine={latestOpposingLine}
             latestClaim={state.latestClaim}
+            latestEvidence={latestEvidence}
+            latestVerdict={latestVerdict}
             analyzing={hasStarted}
           />
         </div>
