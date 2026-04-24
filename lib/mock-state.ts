@@ -80,4 +80,5 @@ export const demoState: SidePanelState = {
   ],
   bluffHistory,
   currentBluff: bluffHistory[bluffHistory.length - 1],
+  latestClaimId: null,
 };
