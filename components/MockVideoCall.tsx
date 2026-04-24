@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Mic, Video, Share2, PhoneOff } from 'lucide-react';
+import { Mic, Video, Share2, PhoneOff, Pause, Play } from 'lucide-react';
 import type {
   EvidenceCardData,
   TranscriptLine,
@@ -23,6 +23,8 @@ type Props = {
   // analyzing: only show the "parley analyzing" indicator once the timeline has
   // emitted its first transcript line — before that there's nothing to analyze.
   analyzing?: boolean;
+  paused?: boolean;
+  onResume?: () => void;
 };
 
 // Static-ghost approach (Phase 3A): when a new evidence/verdict event fires,
@@ -63,6 +65,8 @@ export default function MockVideoCall({
   latestEvidence = null,
   latestVerdict = null,
   analyzing = false,
+  paused = false,
+  onResume,
 }: Props) {
   const latestClaimId = latestClaim?.id ?? null;
   const reducedMotion = useReducedMotion() ?? false;
@@ -290,6 +294,33 @@ export default function MockVideoCall({
               transition={{ duration: reducedMotion ? 0 : 0.25, ease: 'easeOut' }}
             >
               <FactCheckAlert data={latestVerdict} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Pause-on-interaction control: appears once the user hovers a card */}
+        <AnimatePresence>
+          {paused && (
+            <motion.div
+              key="pause-control"
+              className="absolute left-1/2 -translate-x-1/2 bottom-3 z-20 flex items-center gap-2 px-3 py-1.5 rounded-md bg-ink/90 backdrop-blur-sm border border-hairline shadow-lg shadow-black/40"
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.18 }}
+              role="status"
+            >
+              <Pause size={12} className="text-paper" aria-hidden />
+              <span className="font-sans text-[11px] text-paper">Paused</span>
+              <span className="text-muted">—</span>
+              <button
+                type="button"
+                onClick={onResume}
+                className="flex items-center gap-1 font-sans text-[11px] text-paper hover:text-accent transition-colors"
+              >
+                <Play size={11} aria-hidden />
+                Resume
+              </button>
             </motion.div>
           )}
         </AnimatePresence>

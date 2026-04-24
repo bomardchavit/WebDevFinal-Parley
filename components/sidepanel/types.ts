@@ -38,4 +38,5 @@ export type SidePanelState = {
   bluffHistory: BluffSample[];
   currentBluff: BluffSample | null;
   latestClaim: { id: string; text: string } | null;
+  claims: { id: string; text: string; t_ms: number }[];
 };

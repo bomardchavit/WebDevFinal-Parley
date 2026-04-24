@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { SidePanelState } from './types';
 import BluffMeter from './BluffMeter';
@@ -11,12 +12,18 @@ type SidePanelProps = {
   state: SidePanelState;
   mode: 'scripted' | 'live';
   onCardClick?: (id: string) => void;
+  onFirstCardHover?: () => void;
 };
 
 const HAIRLINE = '#2A3240';
 const MUTED = '#6B6B6B';
+const TOOLTIP_DELAY_MS = 400;
 
-export default function SidePanel({ state, mode }: SidePanelProps) {
+export default function SidePanel({
+  state,
+  mode,
+  onFirstCardHover,
+}: SidePanelProps) {
   const reducedMotion = useReducedMotion() ?? false;
   const modeLabel = mode === 'scripted' ? 'Scripted demo' : 'Live API';
 
@@ -24,6 +31,30 @@ export default function SidePanel({ state, mode }: SidePanelProps) {
     ? { duration: 0 }
     : ({ type: 'spring', stiffness: 400, damping: 32 } as const);
   const fadeExit = { opacity: 0, transition: { duration: reducedMotion ? 0 : 0.15 } };
+
+  const [hoveredClaimId, setHoveredClaimId] = useState<string | null>(null);
+  const firstHoverFiredRef = useRef(false);
+
+  // Map claimId → most recent transcript line at-or-before that claim's t_ms.
+  // Used to highlight the originating transcript line on hover.
+  const transcriptIdForClaim = (claimId: string): string | null => {
+    const claim = state.claims.find((c) => c.id === claimId);
+    if (!claim) return null;
+    const candidates = state.transcript.filter((l) => l.t_ms <= claim.t_ms);
+    return candidates[candidates.length - 1]?.id ?? null;
+  };
+
+  const highlightedLineId = hoveredClaimId
+    ? transcriptIdForClaim(hoveredClaimId)
+    : null;
+
+  const handleHover = (claimId: string | null) => {
+    setHoveredClaimId(claimId);
+    if (claimId && !firstHoverFiredRef.current) {
+      firstHoverFiredRef.current = true;
+      onFirstCardHover?.();
+    }
+  };
 
   return (
     <aside className="w-[380px] bg-card border border-hairline rounded-2xl p-4 flex flex-col text-paper shadow-xl shadow-black/30">
@@ -34,7 +65,7 @@ export default function SidePanel({ state, mode }: SidePanelProps) {
       <div className="h-px bg-hairline my-3 shrink-0" />
 
       <div className="flex-1 min-h-[180px] flex flex-col">
-        <Transcript lines={state.transcript} />
+        <Transcript lines={state.transcript} highlightedLineId={highlightedLineId} />
       </div>
 
       {state.evidence.length > 0 && (
@@ -43,19 +74,35 @@ export default function SidePanel({ state, mode }: SidePanelProps) {
           <div className="flex flex-col gap-3">
             <AnimatePresence initial={false}>
               {state.evidence.map((e) => (
-                <motion.div
+                <HoverCard
                   key={e.id}
-                  className="border rounded-xl px-3 py-2"
-                  initial={{ opacity: 0, x: 40, borderColor: HAIRLINE }}
-                  animate={{ opacity: 1, x: 0, borderColor: HAIRLINE }}
-                  exit={fadeExit}
-                  transition={cardSpring}
-                  whileHover={
-                    reducedMotion ? undefined : { y: -2, borderColor: MUTED }
+                  claimId={e.claimId}
+                  tooltip={
+                    <>
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-muted mb-1">
+                        {e.documentName} • {e.pageRef}
+                      </div>
+                      <div className="text-[12px] leading-[1.5] text-paper">
+                        {e.snippet}
+                      </div>
+                    </>
                   }
+                  onHover={handleHover}
+                  reducedMotion={reducedMotion}
                 >
-                  <CounterEvidenceCard data={e} />
-                </motion.div>
+                  <motion.div
+                    className="border rounded-xl px-3 py-2"
+                    initial={{ opacity: 0, x: 40, borderColor: HAIRLINE }}
+                    animate={{ opacity: 1, x: 0, borderColor: HAIRLINE }}
+                    exit={fadeExit}
+                    transition={cardSpring}
+                    whileHover={
+                      reducedMotion ? undefined : { y: -2, borderColor: MUTED }
+                    }
+                  >
+                    <CounterEvidenceCard data={e} />
+                  </motion.div>
+                </HoverCard>
               ))}
             </AnimatePresence>
           </div>
@@ -68,15 +115,32 @@ export default function SidePanel({ state, mode }: SidePanelProps) {
           <div className="flex flex-col gap-3">
             <AnimatePresence initial={false}>
               {state.verdicts.map((v) => (
-                <motion.div
+                <HoverCard
                   key={v.id}
-                  initial={{ opacity: 0, x: 40 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={fadeExit}
-                  transition={cardSpring}
+                  claimId={v.claimId}
+                  tooltip={
+                    <>
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-muted mb-1">
+                        {v.sourceTitle}
+                      </div>
+                      <div className="text-[12px] leading-[1.5] text-paper">
+                        {v.rationale}
+                      </div>
+                    </>
+                  }
+                  onHover={handleHover}
+                  reducedMotion={reducedMotion}
                 >
-                  <FactCheckAlert data={v} />
-                </motion.div>
+                  <motion.div
+                    initial={{ opacity: 0, x: 40 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={fadeExit}
+                    transition={cardSpring}
+                    whileHover={reducedMotion ? undefined : { y: -2 }}
+                  >
+                    <FactCheckAlert data={v} />
+                  </motion.div>
+                </HoverCard>
               ))}
             </AnimatePresence>
           </div>
@@ -104,5 +168,69 @@ export default function SidePanel({ state, mode }: SidePanelProps) {
         </span>
       </div>
     </aside>
+  );
+}
+
+type HoverCardProps = {
+  claimId: string;
+  tooltip: React.ReactNode;
+  children: React.ReactNode;
+  onHover: (claimId: string | null) => void;
+  reducedMotion: boolean;
+};
+
+function HoverCard({
+  claimId,
+  tooltip,
+  children,
+  onHover,
+  reducedMotion,
+}: HoverCardProps) {
+  const [tooltipVisible, setTooltipVisible] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleEnter = () => {
+    onHover(claimId);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(
+      () => setTooltipVisible(true),
+      TOOLTIP_DELAY_MS,
+    );
+  };
+
+  const handleLeave = () => {
+    onHover(null);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    setTooltipVisible(false);
+  };
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+    >
+      {children}
+      <AnimatePresence>
+        {tooltipVisible && (
+          <motion.div
+            className="absolute right-[calc(100%+10px)] top-0 w-[280px] z-30 pointer-events-none rounded-lg border border-hairline bg-ink/95 backdrop-blur-sm shadow-xl shadow-black/50 px-3 py-2"
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, x: 4 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reducedMotion ? 0 : 0.15 }}
+            role="tooltip"
+          >
+            {tooltip}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

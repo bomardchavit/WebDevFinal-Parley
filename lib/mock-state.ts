@@ -81,4 +81,5 @@ export const demoState: SidePanelState = {
   bluffHistory,
   currentBluff: bluffHistory[bluffHistory.length - 1],
   latestClaim: null,
+  claims: [],
 };

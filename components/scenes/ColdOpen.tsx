@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import MockVideoCall from '@/components/MockVideoCall';
@@ -8,11 +9,27 @@ import { useTimeline } from '@/lib/timeline';
 
 export default function ColdOpen() {
   const reducedMotion = useReducedMotion() ?? false;
-  const { state } = useTimeline({
+  const { state, play, pause, isPlaying } = useTimeline({
     url: '/cold-open-timeline.json',
     autoplay: true,
     loop: true,
   });
+  const [pausedByInteraction, setPausedByInteraction] = useState(false);
+  const interactionFiredRef = useRef(false);
+
+  const handleFirstCardHover = useCallback(() => {
+    if (interactionFiredRef.current) return;
+    interactionFiredRef.current = true;
+    setPausedByInteraction(true);
+    pause();
+  }, [pause]);
+
+  const handleResume = useCallback(() => {
+    setPausedByInteraction(false);
+    play();
+  }, [play]);
+
+  const showPausedOverlay = pausedByInteraction && !isPlaying;
   const lastLine = state.transcript[state.transcript.length - 1];
   const isOpposingSpeaking = lastLine?.speaker === 'opposing';
   const latestOpposingLine =
@@ -43,10 +60,16 @@ export default function ColdOpen() {
             latestEvidence={latestEvidence}
             latestVerdict={latestVerdict}
             analyzing={hasStarted}
+            paused={showPausedOverlay}
+            onResume={handleResume}
           />
         </div>
         <div className="shrink-0">
-          <SidePanel state={state} mode="scripted" />
+          <SidePanel
+            state={state}
+            mode="scripted"
+            onFirstCardHover={handleFirstCardHover}
+          />
         </div>
       </div>
 

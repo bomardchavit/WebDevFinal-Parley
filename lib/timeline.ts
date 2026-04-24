@@ -37,6 +37,7 @@ const EMPTY_STATE: SidePanelState = {
   bluffHistory: [],
   currentBluff: null,
   latestClaim: null,
+  claims: [],
 };
 
 function applyEvent(
@@ -78,11 +79,18 @@ function applyEvent(
         bluffHistory: [...state.bluffHistory, sample],
       };
     }
-    case 'claim':
+    case 'claim': {
+      const entry = {
+        id: event.payload.id,
+        text: event.payload.text,
+        t_ms: event.t_ms,
+      };
       return {
         ...state,
-        latestClaim: { id: event.payload.id, text: event.payload.text },
+        latestClaim: { id: entry.id, text: entry.text },
+        claims: [...state.claims, entry],
       };
+    }
   }
 }
 
