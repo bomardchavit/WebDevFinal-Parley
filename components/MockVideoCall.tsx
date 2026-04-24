@@ -148,7 +148,30 @@ export default function MockVideoCall({
       </div>
 
       {/* Video area */}
-      <div className="relative aspect-[16/10] bg-gradient-to-br from-[#1a2230] via-[#151B24] to-[#0f1419] flex items-center justify-center">
+      <div className="relative aspect-[16/10] bg-gradient-to-br from-[#1a2230] via-[#151B24] to-[#0f1419] flex items-center justify-center overflow-hidden">
+        {/* Scan line on claim detection — sweeps top→bottom of the video area */}
+        {claimFlashKey > 0 &&
+          (reducedMotion ? (
+            <motion.div
+              key={`scan-wash-${claimFlashKey}`}
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-accent z-10"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 0.08, 0] }}
+              transition={{ duration: 0.3, ease: 'linear' }}
+            />
+          ) : (
+            <motion.div
+              key={`scan-line-${claimFlashKey}`}
+              aria-hidden
+              className="pointer-events-none absolute left-0 right-0 h-px bg-accent z-10"
+              style={{ opacity: 0.4 }}
+              initial={{ top: 0 }}
+              animate={{ top: '100%' }}
+              transition={{ duration: 0.8, ease: 'linear' }}
+            />
+          ))}
+
         {/* Opposing counsel: illustrated portrait, ~60% of tile height */}
         <div className="relative h-[60%] aspect-square">
           <Image
