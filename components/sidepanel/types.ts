@@ -37,5 +37,5 @@ export type SidePanelState = {
   verdicts: VerdictData[];
   bluffHistory: BluffSample[];
   currentBluff: BluffSample | null;
-  latestClaimId: string | null;
+  latestClaim: { id: string; text: string } | null;
 };

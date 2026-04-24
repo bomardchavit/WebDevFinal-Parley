@@ -6,10 +6,12 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Mic, Video, Share2, PhoneOff } from 'lucide-react';
 import type { TranscriptLine } from '@/components/sidepanel/types';
 
+type Claim = { id: string; text: string };
+
 type Props = {
   isSpeaking?: boolean;
   latestOpposingLine?: TranscriptLine | null;
-  latestClaimId?: string | null;
+  latestClaim?: Claim | null;
   // analyzing: only show the "parley analyzing" indicator once the timeline has
   // emitted its first transcript line — before that there's nothing to analyze.
   analyzing?: boolean;
@@ -17,13 +19,36 @@ type Props = {
 
 const CAPTION_VISIBLE_MS = 6000;
 const CLAIM_BADGE_MS = 2000;
+const CLAIM_LABEL_MS = 1500;
+const CLAIM_HIGHLIGHT_MS = 2500;
+
+// Find longest contiguous word-run from `claim` that appears (case-insensitive)
+// in `caption`. Returns the matched substring as it appears in caption, or null.
+function findClaimMatch(caption: string, claim: string): string | null {
+  const claimWords = claim.split(/\s+/).filter((w) => w.length > 0);
+  const lowerCaption = caption.toLowerCase();
+  for (let len = claimWords.length; len >= 2; len--) {
+    for (let start = 0; start + len <= claimWords.length; start++) {
+      const phrase = claimWords
+        .slice(start, start + len)
+        .join(' ')
+        .replace(/[.,;:]$/g, '');
+      const idx = lowerCaption.indexOf(phrase.toLowerCase());
+      if (idx !== -1) {
+        return caption.slice(idx, idx + phrase.length);
+      }
+    }
+  }
+  return null;
+}
 
 export default function MockVideoCall({
   isSpeaking = false,
   latestOpposingLine = null,
-  latestClaimId = null,
+  latestClaim = null,
   analyzing = false,
 }: Props) {
+  const latestClaimId = latestClaim?.id ?? null;
   const reducedMotion = useReducedMotion() ?? false;
 
   // Caption strip dims when an opposing line hasn't arrived in the last 6s.
@@ -38,16 +63,36 @@ export default function MockVideoCall({
     return () => window.clearTimeout(id);
   }, [latestOpposingLine?.id]);
 
-  // Claim flash + badge: re-trigger each time latestClaimId changes.
+  // Claim flash + badge + caption-strip label/highlight: re-trigger each time
+  // latestClaimId changes.
   const [claimFlashKey, setClaimFlashKey] = useState(0);
   const [claimBadgeVisible, setClaimBadgeVisible] = useState(false);
+  const [claimLabelVisible, setClaimLabelVisible] = useState(false);
+  const [claimHighlightActive, setClaimHighlightActive] = useState(false);
   useEffect(() => {
     if (!latestClaimId) return;
     setClaimFlashKey((k) => k + 1);
     setClaimBadgeVisible(true);
-    const id = window.setTimeout(() => setClaimBadgeVisible(false), CLAIM_BADGE_MS);
-    return () => window.clearTimeout(id);
+    setClaimLabelVisible(true);
+    setClaimHighlightActive(true);
+    const t1 = window.setTimeout(() => setClaimBadgeVisible(false), CLAIM_BADGE_MS);
+    const t2 = window.setTimeout(() => setClaimLabelVisible(false), CLAIM_LABEL_MS);
+    const t3 = window.setTimeout(
+      () => setClaimHighlightActive(false),
+      CLAIM_HIGHLIGHT_MS,
+    );
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
+    };
   }, [latestClaimId]);
+
+  const captionText = latestOpposingLine?.text ?? '';
+  const claimMatch =
+    claimHighlightActive && latestClaim
+      ? findClaimMatch(captionText, latestClaim.text)
+      : null;
 
   return (
     <div className="relative w-full bg-card border border-hairline rounded-2xl overflow-hidden flex flex-col shadow-xl shadow-black/30">
@@ -184,7 +229,23 @@ export default function MockVideoCall({
       </div>
 
       {/* Live caption strip — between video area and control bar */}
-      <div className="px-4 pt-3">
+      <div className="relative px-4 pt-3">
+        {/* CLAIM DETECTED label sits above the strip */}
+        <AnimatePresence>
+          {claimLabelVisible && (
+            <motion.span
+              key={`claim-label-${claimFlashKey}`}
+              className="absolute -top-[6px] right-4 z-10 flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-accent"
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.2 }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden />
+              Claim detected
+            </motion.span>
+          )}
+        </AnimatePresence>
         <div
           className={`min-h-[56px] max-h-[72px] rounded-md bg-black/60 backdrop-blur-sm px-4 py-2.5 transition-opacity duration-300 ${
             captionFresh ? 'opacity-100' : 'opacity-30'
@@ -200,7 +261,9 @@ export default function MockVideoCall({
                 transition={{ duration: 0.2, ease: 'easeOut' }}
                 className="font-sans text-[14px] leading-[1.4] text-paper"
               >
-                {latestOpposingLine.text}
+                {claimMatch
+                  ? renderWithHighlight(captionText, claimMatch)
+                  : captionText}
               </motion.p>
             ) : (
               <motion.p
@@ -237,6 +300,26 @@ export default function MockVideoCall({
         </button>
       </div>
     </div>
+  );
+}
+
+function renderWithHighlight(caption: string, match: string) {
+  const idx = caption.toLowerCase().indexOf(match.toLowerCase());
+  if (idx === -1) return caption;
+  const before = caption.slice(0, idx);
+  const hit = caption.slice(idx, idx + match.length);
+  const after = caption.slice(idx + match.length);
+  return (
+    <>
+      {before}
+      <span
+        className="text-paper underline decoration-accent decoration-2 underline-offset-[3px]"
+        style={{ textShadow: '0 0 8px rgba(139, 0, 0, 0.45)' }}
+      >
+        {hit}
+      </span>
+      {after}
+    </>
   );
 }
 

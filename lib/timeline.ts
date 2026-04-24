@@ -36,7 +36,7 @@ const EMPTY_STATE: SidePanelState = {
   verdicts: [],
   bluffHistory: [],
   currentBluff: null,
-  latestClaimId: null,
+  latestClaim: null,
 };
 
 function applyEvent(
@@ -79,7 +79,10 @@ function applyEvent(
       };
     }
     case 'claim':
-      return { ...state, latestClaimId: event.payload.id };
+      return {
+        ...state,
+        latestClaim: { id: event.payload.id, text: event.payload.text },
+      };
   }
 }
 

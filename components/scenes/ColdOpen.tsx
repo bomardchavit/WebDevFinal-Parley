@@ -37,7 +37,7 @@ export default function ColdOpen() {
           <MockVideoCall
             isSpeaking={isOpposingSpeaking}
             latestOpposingLine={latestOpposingLine}
-            latestClaimId={state.latestClaimId}
+            latestClaim={state.latestClaim}
             analyzing={hasStarted}
           />
         </div>
