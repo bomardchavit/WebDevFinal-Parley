@@ -81,61 +81,40 @@ export default function HeroIntro() {
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-screen flex flex-col bg-ink text-paper overflow-hidden"
+      className="relative min-h-screen flex flex-col text-paper overflow-hidden"
     >
-      {/* Shadowy backdrop: deep ink with a soft spotlight pulled toward the
-          headline. Layered: base radial spotlight, edge vignette, ambient
-          accent glow, faint center rule. */}
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 65% 55% at 50% 45%, rgba(21, 27, 36, 1) 0%, rgba(13, 17, 23, 1) 55%, rgba(5, 7, 10, 1) 100%)',
-        }}
-      />
-      {/* Soft accent ambient glow — barely perceptible red tint from below */}
-      <motion.div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 h-[60%] pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 50% 50% at 50% 100%, rgba(139, 0, 0, 0.18) 0%, rgba(139, 0, 0, 0) 70%)',
-        }}
-        animate={
-          reducedMotion
-            ? undefined
-            : { opacity: [0.7, 1, 0.7] }
-        }
-        transition={
-          reducedMotion
-            ? undefined
-            : { duration: 6, repeat: Infinity, ease: 'easeInOut' }
-        }
-      />
-      {/* Edge vignette */}
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 80% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.65) 100%)',
-        }}
-      />
-      {/* Faint vertical center rule */}
+      {/* Faint vertical center rule — Atmosphere component provides the rest */}
       <div
         aria-hidden
         className="absolute top-0 bottom-0 left-1/2 w-px bg-hairline/40 pointer-events-none"
       />
-      {/* Bottom fade — bleeds smoothly into the cold-open section */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 h-32 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(to top, rgba(13, 17, 23, 1) 0%, rgba(13, 17, 23, 0) 100%)',
-        }}
-      />
+
+      {/* Tuning-in intro overlay — a brief mono "session initializing" wash
+          that dissolves to reveal the hero. Cinematic boot. */}
+      {!reducedMotion && (
+        <motion.div
+          aria-hidden
+          className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none"
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 0 }}
+          transition={{ duration: 0.6, delay: 1.4, ease: 'easeIn' }}
+          style={{ background: 'rgba(5, 7, 10, 0.95)' }}
+        >
+          <motion.span
+            className="font-mono text-[11px] tracking-[0.32em] uppercase text-muted flex items-center gap-2"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 1, 1, 0] }}
+            transition={{ duration: 1.6, times: [0, 0.15, 0.85, 1], delay: 0.1 }}
+          >
+            <motion.span
+              className="inline-block w-1.5 h-1.5 rounded-full bg-accent"
+              animate={{ opacity: [0.3, 1, 0.3] }}
+              transition={{ duration: 0.8, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            Initializing session · Listening
+          </motion.span>
+        </motion.div>
+      )}
 
       {/* Top chrome */}
       <header className="relative z-10 flex items-baseline justify-between gap-3 px-8 pt-8">

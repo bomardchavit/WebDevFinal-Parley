@@ -4,7 +4,7 @@ import ExpandableCard from '@/components/primitives/ExpandableCard';
 
 export default function Ethics() {
   return (
-    <section className="bg-ink text-paper py-24 px-6">
+    <section className="relative text-paper py-24 px-6">
       <div className="mx-auto max-w-[880px]">
         <p className="font-sans text-[12px] tracking-[0.2em] uppercase text-muted mb-6">
           Ethics and limits

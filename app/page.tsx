@@ -1,4 +1,7 @@
+import Atmosphere from '@/components/Atmosphere';
+import CursorFollow from '@/components/CursorFollow';
 import ScrollProgress from '@/components/ScrollProgress';
+import Reveal from '@/components/Reveal';
 import HeroIntro from '@/components/scenes/HeroIntro';
 import ColdOpen from '@/components/scenes/ColdOpen';
 import Aftermath from '@/components/scenes/Aftermath';
@@ -13,17 +16,35 @@ import Footer from '@/components/scenes/Footer';
 export default function Home() {
   return (
     <>
+      <Atmosphere />
+      <CursorFollow />
       <ScrollProgress />
-      <HeroIntro />
-      <ColdOpen />
-      <Aftermath />
-      <Teardown />
-      <ProblemStatement />
-      <Sandboxes />
-      <ArchitectureExplorer />
-      <Ethics />
-      <Roadmap />
-      <Footer />
+      <main className="relative z-10">
+        <HeroIntro />
+        <ColdOpen />
+        <Aftermath />
+        <Reveal>
+          <Teardown />
+        </Reveal>
+        <Reveal>
+          <ProblemStatement />
+        </Reveal>
+        <Reveal>
+          <Sandboxes />
+        </Reveal>
+        <Reveal>
+          <ArchitectureExplorer />
+        </Reveal>
+        <Reveal>
+          <Ethics />
+        </Reveal>
+        <Reveal>
+          <Roadmap />
+        </Reveal>
+        <Reveal>
+          <Footer />
+        </Reveal>
+      </main>
     </>
   );
 }

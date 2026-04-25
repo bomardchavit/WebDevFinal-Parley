@@ -139,45 +139,8 @@ export default function ColdOpen() {
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-screen bg-ink text-paper overflow-hidden"
+      className="relative min-h-screen text-paper overflow-hidden"
     >
-      {/* Shadowy backdrop: deep ink with radial spotlight pulled toward center */}
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 60% 55% at 50% 45%, rgba(21, 27, 36, 1) 0%, rgba(13, 17, 23, 1) 60%, rgba(5, 7, 10, 1) 100%)',
-        }}
-      />
-      {/* Edge vignette — darkens corners */}
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 80% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.6) 100%)',
-        }}
-      />
-      {/* Top fade — bleeds previous section into this one */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-24 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(to bottom, rgba(13, 17, 23, 1) 0%, rgba(13, 17, 23, 0) 100%)',
-        }}
-      />
-      {/* Bottom fade — bleeds into next section */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 h-24 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(to top, rgba(13, 17, 23, 1) 0%, rgba(13, 17, 23, 0) 100%)',
-        }}
-      />
-
       {/* Section header */}
       <div className="relative z-10 pt-14 pb-6 px-8">
         <div className="max-w-[1200px] mx-auto flex flex-col items-center gap-3 text-center">

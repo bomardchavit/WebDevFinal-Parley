@@ -2,43 +2,7 @@ import { PullQuote } from '@/components/primitives/PullQuote';
 
 export function ProblemStatement() {
   return (
-    <section className="relative bg-ink text-paper py-32 px-6 overflow-hidden">
-      {/* Shadowy backdrop with a soft spotlight on the column */}
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 50% 60% at 50% 40%, rgba(21, 27, 36, 1) 0%, rgba(13, 17, 23, 1) 60%, rgba(5, 7, 10, 1) 100%)',
-        }}
-      />
-      {/* Edge vignette */}
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 80% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.6) 100%)',
-        }}
-      />
-      {/* Top fade */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-24 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(to bottom, rgba(13, 17, 23, 1) 0%, rgba(13, 17, 23, 0) 100%)',
-        }}
-      />
-      {/* Bottom fade */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 h-24 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(to top, rgba(13, 17, 23, 1) 0%, rgba(13, 17, 23, 0) 100%)',
-        }}
-      />
+    <section className="relative text-paper py-32 px-6 overflow-hidden">
 
       <div className="relative z-10 mx-auto max-w-[680px]">
         <p className="font-sans text-[12px] tracking-[0.2em] uppercase text-muted mb-8">

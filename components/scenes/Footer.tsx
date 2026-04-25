@@ -31,7 +31,7 @@ function FooterLink({
 
 export default function Footer() {
   return (
-    <footer className="bg-black text-paper border-t border-muted/30 py-16 px-6">
+    <footer className="relative text-paper border-t border-muted/30 py-16 px-6">
       <div className="mx-auto max-w-[1100px]">
         <div className="grid grid-cols-1 md:grid-cols-[280px_1fr_240px] gap-10 md:gap-12">
           {/* Column 1 — brand */}
