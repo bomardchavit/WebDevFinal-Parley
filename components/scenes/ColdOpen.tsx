@@ -54,7 +54,7 @@ export default function ColdOpen() {
       <div className="min-h-screen flex items-center justify-center gap-8 px-8 py-24">
         <div className="flex-1 max-w-[720px]">
           <MockVideoCall
-            isSpeaking={isOpposingSpeaking}
+            isOpposingSpeaking={isOpposingSpeaking}
             latestOpposingLine={latestOpposingLine}
             latestClaim={state.latestClaim}
             latestEvidence={latestEvidence}
