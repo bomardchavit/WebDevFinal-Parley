@@ -43,12 +43,18 @@ const TONE_DOT: Record<'verified' | 'context' | 'disputed', string> = {
   disputed: 'bg-disputed',
 };
 
+// Sync with components/Intro.tsx — hero entry animations are delayed until
+// the cinematic intro dissolves, so the headline drops in the moment the
+// curtain lifts (rather than playing wasted under the intro overlay).
+const INTRO_DELAY_S = 2.95;
+
 export default function HeroIntro() {
   const reducedMotion = useReducedMotion() ?? false;
   const sectionRef = useRef<HTMLElement>(null);
   const spring = reducedMotion
     ? { duration: 0 }
     : ({ type: 'spring', stiffness: 360, damping: 32 } as const);
+  const introDelay = reducedMotion ? 0 : INTRO_DELAY_S;
 
   // Exit parallax — as the hero scrolls out, the content scales slightly,
   // translates up, and fades. Pin-feel without sticky positioning.
@@ -77,7 +83,7 @@ export default function HeroIntro() {
   const fade = (delay: number) => ({
     initial: reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 },
     animate: { opacity: 1, y: 0 },
-    transition: { ...spring, delay: reducedMotion ? 0 : delay },
+    transition: { ...spring, delay: reducedMotion ? 0 : delay + introDelay },
   });
 
   return (
@@ -91,34 +97,6 @@ export default function HeroIntro() {
         aria-hidden
         className="absolute top-0 bottom-0 left-1/2 w-px bg-hairline/40 pointer-events-none"
       />
-
-      {/* Tuning-in intro overlay — a brief mono "session initializing" wash
-          that dissolves to reveal the hero. Cinematic boot. */}
-      {!reducedMotion && (
-        <motion.div
-          aria-hidden
-          className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 0 }}
-          transition={{ duration: 0.6, delay: 1.4, ease: 'easeIn' }}
-          style={{ background: 'rgba(5, 7, 10, 0.95)' }}
-        >
-          <motion.span
-            className="font-serif italic text-[18px] text-paper/80 flex items-center gap-3"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 1, 1, 0] }}
-            transition={{ duration: 1.6, times: [0, 0.15, 0.85, 1], delay: 0.1 }}
-          >
-            <motion.span
-              className="inline-block w-2 h-2 rounded-full bg-accent"
-              style={{ boxShadow: '0 0 16px rgba(139, 0, 0, 0.7)' }}
-              animate={{ opacity: [0.3, 1, 0.3] }}
-              transition={{ duration: 0.8, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            Initializing session — listening
-          </motion.span>
-        </motion.div>
-      )}
 
       {/* Top chrome */}
       <header className="relative z-10 flex items-baseline justify-between gap-3 px-8 pt-8">
@@ -203,7 +181,7 @@ export default function HeroIntro() {
                           animate={{ opacity: 1, y: 0 }}
                           transition={{
                             ...spring,
-                            delay: reducedMotion ? 0 : 0.18 + i * 0.03,
+                            delay: reducedMotion ? 0 : introDelay + 0.18 + i * 0.03,
                           }}
                         >
                           {ch}

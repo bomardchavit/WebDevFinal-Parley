@@ -1,5 +1,6 @@
 import Atmosphere from '@/components/Atmosphere';
 import CursorFollow from '@/components/CursorFollow';
+import Intro from '@/components/Intro';
 import MobileBanner from '@/components/MobileBanner';
 import ScrollProgress from '@/components/ScrollProgress';
 import SectionRail from '@/components/SectionRail';
@@ -18,6 +19,7 @@ import Footer from '@/components/scenes/Footer';
 export default function Home() {
   return (
     <>
+      <Intro />
       <Atmosphere />
       <CursorFollow />
       <ScrollProgress />
