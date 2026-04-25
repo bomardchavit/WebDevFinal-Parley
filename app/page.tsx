@@ -1,4 +1,6 @@
+import HeroIntro from '@/components/scenes/HeroIntro';
 import ColdOpen from '@/components/scenes/ColdOpen';
+import Aftermath from '@/components/scenes/Aftermath';
 import { Teardown } from '@/components/scenes/Teardown';
 import { ProblemStatement } from '@/components/scenes/ProblemStatement';
 import Sandboxes from '@/components/scenes/Sandboxes';
@@ -10,7 +12,9 @@ import Footer from '@/components/scenes/Footer';
 export default function Home() {
   return (
     <>
+      <HeroIntro />
       <ColdOpen />
+      <Aftermath />
       <Teardown />
       <ProblemStatement />
       <Sandboxes />

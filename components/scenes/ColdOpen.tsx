@@ -1,15 +1,101 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import MockVideoCall from '@/components/MockVideoCall';
 import SidePanel from '@/components/sidepanel/SidePanel';
 import { useTimeline } from '@/lib/timeline';
 
+type Beat = {
+  label: string;
+  detail: string;
+  tone: 'neutral' | 'alert' | 'evidence' | 'verdict' | 'user';
+};
+
+// Beats are derived from cold-open-timeline.json event timings. Editorial
+// captions narrate what Parley is doing at each moment of the call.
+function beatFor(progressMs: number): Beat {
+  if (progressMs < 5000) {
+    return {
+      label: '00:00 · Opposing counsel opens',
+      detail: 'A $4.2M settlement demand, framed as conservative.',
+      tone: 'neutral',
+    };
+  }
+  if (progressMs < 6400) {
+    return {
+      label: '00:05 · Soft signals analyzed',
+      detail: 'Bluff meter rising — but not evidence.',
+      tone: 'neutral',
+    };
+  }
+  if (progressMs < 8200) {
+    return {
+      label: '00:06 · Claim extracted',
+      detail: '"Documented safety violations." Parley searches the record.',
+      tone: 'alert',
+    };
+  }
+  if (progressMs < 12000) {
+    return {
+      label: '00:08 · Counter-evidence surfaced',
+      detail: 'OSHA inspection summary, Q2 2023 — § 3, p. 4.',
+      tone: 'evidence',
+    };
+  }
+  if (progressMs < 13400) {
+    return {
+      label: '00:12 · Verdict synthesized',
+      detail: 'Disputed. The official record contradicts the framing.',
+      tone: 'verdict',
+    };
+  }
+  if (progressMs < 17400) {
+    return {
+      label: '00:13 · Opposing pivots',
+      detail: 'New angle — wrongful termination.',
+      tone: 'neutral',
+    };
+  }
+  if (progressMs < 18800) {
+    return {
+      label: '00:17 · Second claim extracted',
+      detail: '"Terminated without cause." Re-running discovery.',
+      tone: 'alert',
+    };
+  }
+  if (progressMs < 21000) {
+    return {
+      label: '00:18 · Counter-evidence surfaced',
+      detail: 'Employment Contract § 4.2 — termination-for-cause clause.',
+      tone: 'evidence',
+    };
+  }
+  if (progressMs < 28200) {
+    return {
+      label: '00:21 · Your turn',
+      detail: 'You have receipts before opposing finishes the sentence.',
+      tone: 'user',
+    };
+  }
+  return {
+    label: '00:28 · You hold the line',
+    detail: 'No bluff lands. The negotiation resets on the facts.',
+    tone: 'user',
+  };
+}
+
+const TONE_DOT: Record<Beat['tone'], string> = {
+  neutral: 'bg-muted',
+  alert: 'bg-accent',
+  evidence: 'bg-context',
+  verdict: 'bg-disputed',
+  user: 'bg-verified',
+};
+
 export default function ColdOpen() {
   const reducedMotion = useReducedMotion() ?? false;
-  const { state, play, pause, isPlaying } = useTimeline({
+  const { state, play, pause, isPlaying, progress } = useTimeline({
     url: '/cold-open-timeline.json',
     autoplay: true,
     loop: true,
@@ -37,22 +123,64 @@ export default function ColdOpen() {
   const hasStarted = state.transcript.length > 0;
   const latestEvidence = state.evidence[state.evidence.length - 1] ?? null;
   const latestVerdict = state.verdicts[state.verdicts.length - 1] ?? null;
+  const beat = beatFor(progress);
+
+  const spring = reducedMotion
+    ? { duration: 0 }
+    : ({ type: 'spring', stiffness: 380, damping: 32 } as const);
 
   return (
-    <section className="relative min-h-screen bg-ink text-paper overflow-hidden">
-      {/* Logotype block */}
-      <div className="absolute top-6 left-8 z-10 pointer-events-none">
-        <div className="font-serif text-[22px] leading-tight text-paper">
-          Parley
-        </div>
-        <div className="font-sans text-[9px] leading-tight tracking-wide text-muted mt-0.5 max-w-[240px]">
-          Your AI co-counsel for live negotiations.
+    <section className="relative min-h-screen bg-card text-paper overflow-hidden">
+      {/* Subtle top hairline */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-hairline" />
+
+      {/* Section header — eyebrow + beat caption */}
+      <div className="relative z-10 pt-12 pb-6 px-8">
+        <div className="max-w-[1200px] mx-auto flex flex-col items-center gap-3 text-center">
+          <span className="font-mono text-[10px] tracking-[0.28em] uppercase text-muted">
+            Cold open · scripted demo · 30 seconds
+          </span>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={beat.label}
+              initial={
+                reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }
+              }
+              animate={{ opacity: 1, y: 0 }}
+              exit={
+                reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }
+              }
+              transition={{ duration: reducedMotion ? 0 : 0.25, ease: 'easeOut' }}
+              className="flex flex-col items-center gap-1.5"
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  aria-hidden
+                  className={`w-1.5 h-1.5 rounded-full ${TONE_DOT[beat.tone]}`}
+                />
+                <span className="font-mono text-[11px] tracking-[0.18em] uppercase text-paper">
+                  {beat.label}
+                </span>
+              </div>
+              <p className="font-serif italic text-[15px] leading-[1.4] text-muted max-w-[560px]">
+                {beat.detail}
+              </p>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
 
       {/* Main two-column */}
-      <div className="min-h-screen flex items-center justify-center gap-8 px-8 py-24">
-        <div className="flex-1 max-w-[720px]">
+      <div className="relative z-10 flex items-start justify-center gap-8 px-8 pb-24">
+        <motion.div
+          className="flex-1 max-w-[720px]"
+          initial={
+            reducedMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: -24 }
+          }
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={spring}
+        >
           <MockVideoCall
             isOpposingSpeaking={isOpposingSpeaking}
             latestOpposingLine={latestOpposingLine}
@@ -63,31 +191,21 @@ export default function ColdOpen() {
             paused={showPausedOverlay}
             onResume={handleResume}
           />
-        </div>
-        <div className="shrink-0">
+        </motion.div>
+        <motion.div
+          className="shrink-0"
+          initial={
+            reducedMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: 24 }
+          }
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ ...spring, delay: reducedMotion ? 0 : 0.08 }}
+        >
           <SidePanel
             state={state}
             mode="scripted"
             onFirstCardHover={handleFirstCardHover}
           />
-        </div>
-      </div>
-
-      {/* Scroll cue */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center text-muted pointer-events-none">
-        <span className="text-[9px] tracking-[0.22em] uppercase leading-none">
-          Scroll
-        </span>
-        <motion.div
-          className="mt-1"
-          animate={reducedMotion ? undefined : { y: [0, 3, 0] }}
-          transition={
-            reducedMotion
-              ? undefined
-              : { duration: 2, repeat: Infinity, ease: 'easeInOut' }
-          }
-        >
-          <ChevronDown size={14} />
         </motion.div>
       </div>
     </section>
