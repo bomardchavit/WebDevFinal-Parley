@@ -1,3 +1,4 @@
+import ScrollProgress from '@/components/ScrollProgress';
 import HeroIntro from '@/components/scenes/HeroIntro';
 import ColdOpen from '@/components/scenes/ColdOpen';
 import Aftermath from '@/components/scenes/Aftermath';
@@ -12,6 +13,7 @@ import Footer from '@/components/scenes/Footer';
 export default function Home() {
   return (
     <>
+      <ScrollProgress />
       <HeroIntro />
       <ColdOpen />
       <Aftermath />

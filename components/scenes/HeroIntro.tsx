@@ -1,6 +1,13 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 
 const HEADLINE_WORDS = [
@@ -11,11 +18,59 @@ const HEADLINE_WORDS = [
   { text: 'late.', accent: true },
 ];
 
+const FEATURE_TICKS = [
+  {
+    label: 'Live transcript',
+    tone: 'verified' as const,
+    detail: 'Word-by-word as opposing speaks. No buffer, no batch.',
+  },
+  {
+    label: 'Claim extraction',
+    tone: 'context' as const,
+    detail:
+      'Gemini 2.5 Flash with forced JSON — every factual assertion, structured.',
+  },
+  {
+    label: 'Counter-evidence',
+    tone: 'disputed' as const,
+    detail: 'pgvector + CourtListener. The contradicting record, in seconds.',
+  },
+];
+
+const TONE_DOT: Record<'verified' | 'context' | 'disputed', string> = {
+  verified: 'bg-verified',
+  context: 'bg-context',
+  disputed: 'bg-disputed',
+};
+
 export default function HeroIntro() {
   const reducedMotion = useReducedMotion() ?? false;
+  const sectionRef = useRef<HTMLElement>(null);
   const spring = reducedMotion
     ? { duration: 0 }
     : ({ type: 'spring', stiffness: 360, damping: 32 } as const);
+
+  // Exit parallax — as the hero scrolls out, the content scales slightly,
+  // translates up, and fades. Pin-feel without sticky positioning.
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroScale = useTransform(
+    scrollYProgress,
+    [0, 1],
+    reducedMotion ? [1, 1] : [1, 0.92],
+  );
+  const heroY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    reducedMotion ? ['0%', '0%'] : ['0%', '-12%'],
+  );
+  const heroOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.6, 1],
+    reducedMotion ? [1, 1, 1] : [1, 0.6, 0],
+  );
 
   const fade = (delay: number) => ({
     initial: reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 },
@@ -24,13 +79,15 @@ export default function HeroIntro() {
   });
 
   return (
-    <section className="relative min-h-screen flex flex-col bg-ink text-paper overflow-hidden">
-      {/* Layered backdrop: deep ink → card */}
+    <section
+      ref={sectionRef}
+      className="relative min-h-screen flex flex-col bg-ink text-paper overflow-hidden"
+    >
+      {/* Layered backdrop */}
       <div
         aria-hidden
         className="absolute inset-0 bg-gradient-to-b from-ink via-ink to-card pointer-events-none"
       />
-      {/* Faint vertical rule down the center, signals "structured" */}
       <div
         aria-hidden
         className="absolute top-0 bottom-0 left-1/2 w-px bg-hairline/40 pointer-events-none"
@@ -51,8 +108,11 @@ export default function HeroIntro() {
         </span>
       </header>
 
-      {/* Hero body */}
-      <div className="relative z-10 flex-1 flex items-center justify-center px-8">
+      {/* Hero body — wrapped in parallax container */}
+      <motion.div
+        style={{ scale: heroScale, y: heroY, opacity: heroOpacity }}
+        className="relative z-10 flex-1 flex items-center justify-center px-8"
+      >
         <div className="w-full max-w-[960px] text-center">
           {/* Eyebrow */}
           <motion.div
@@ -115,26 +175,17 @@ export default function HeroIntro() {
             them — in real time.
           </motion.p>
 
-          {/* Caption row: three feature ticks */}
+          {/* Feature ticks (hoverable, with tooltip) */}
           <motion.div
             {...fade(1.25)}
-            className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 font-mono text-[11px] tracking-[0.18em] uppercase text-muted"
+            className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2"
           >
-            <span className="flex items-center gap-2">
-              <span className="w-1 h-1 rounded-full bg-verified" aria-hidden />
-              Live transcript
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="w-1 h-1 rounded-full bg-context" aria-hidden />
-              Claim extraction
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="w-1 h-1 rounded-full bg-disputed" aria-hidden />
-              Counter-evidence
-            </span>
+            {FEATURE_TICKS.map((tick) => (
+              <FeatureTick key={tick.label} tick={tick} reducedMotion={reducedMotion} />
+            ))}
           </motion.div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Bottom: scroll cue */}
       <motion.div
@@ -142,7 +193,7 @@ export default function HeroIntro() {
         className="relative z-10 pb-10 flex flex-col items-center gap-2 text-muted"
       >
         <span className="font-mono text-[10px] tracking-[0.28em] uppercase">
-          Watch a 30-second negotiation
+          Scroll to scrub the negotiation
         </span>
         <motion.div
           animate={reducedMotion ? undefined : { y: [0, 4, 0] }}
@@ -156,5 +207,44 @@ export default function HeroIntro() {
         </motion.div>
       </motion.div>
     </section>
+  );
+}
+
+function FeatureTick({
+  tick,
+  reducedMotion,
+}: {
+  tick: (typeof FEATURE_TICKS)[number];
+  reducedMotion: boolean;
+}) {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <span
+      className="relative px-3 py-1.5 rounded-full border border-hairline/60 hover:border-muted hover:bg-card/40 transition-colors cursor-default"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+      tabIndex={0}
+    >
+      <span className="flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] uppercase text-muted">
+        <span className={`w-1 h-1 rounded-full ${TONE_DOT[tick.tone]}`} aria-hidden />
+        {tick.label}
+      </span>
+      <AnimatePresence>
+        {hovered && (
+          <motion.span
+            role="tooltip"
+            className="absolute left-1/2 -translate-x-1/2 top-[calc(100%+8px)] z-20 w-[260px] rounded-md border border-hairline bg-ink/95 backdrop-blur-sm px-3 py-2 font-sans text-[12px] leading-[1.45] text-paper text-left normal-case tracking-normal shadow-xl shadow-black/50"
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reducedMotion ? 0 : 0.15 }}
+          >
+            {tick.detail}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </span>
   );
 }
