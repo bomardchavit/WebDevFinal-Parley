@@ -46,7 +46,7 @@ const TONE_DOT: Record<Stat['tone'], string> = {
 
 function Counter({ to, reducedMotion }: { to: number; reducedMotion: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const inView = useInView(ref, { once: true, amount: 0.3 });
   const mv = useMotionValue(reducedMotion ? to : 0);
   const [display, setDisplay] = useState(reducedMotion ? to : 0);
 

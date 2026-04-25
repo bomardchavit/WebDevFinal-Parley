@@ -18,7 +18,7 @@ type Props = {
 export default function Reveal({
   children,
   delay = 0,
-  amount = 0.2,
+  amount = 0.05,
   className,
   direction = 'up',
 }: Props) {

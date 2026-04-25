@@ -88,6 +88,7 @@ export default function CitationChecker() {
           maxLength={200}
           placeholder="e.g. Brown v. Board of Education, 347 U.S. 483"
           onChange={(e) => setCitation(e.target.value)}
+          disabled={status === 'loading'}
         />
         <div className="flex items-center justify-between">
           <SampleLink
@@ -110,6 +111,7 @@ export default function CitationChecker() {
           maxLength={500}
           placeholder="e.g. This case held that separate-but-equal is inherently unequal in public education."
           onChange={(e) => setClaimAbout(e.target.value)}
+          disabled={status === 'loading'}
         />
         <div className="flex justify-end">
           <CharCount value={claimAbout} max={500} />

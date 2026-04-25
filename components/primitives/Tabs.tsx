@@ -67,7 +67,7 @@ export default function Tabs({ tabs, activeId, onChange, children, ariaLabel }: 
               tabIndex={isActive ? 0 : -1}
               onClick={() => onChange(tab.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`relative font-sans text-[13px] uppercase tracking-[0.18em] pb-3 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm ${
+              className={`relative font-sans text-[13px] uppercase tracking-[0.18em] pb-3 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card rounded-sm ${
                 isActive ? 'text-paper opacity-100' : 'text-paper/60 hover:opacity-90'
               }`}
             >

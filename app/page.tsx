@@ -1,5 +1,6 @@
 import Atmosphere from '@/components/Atmosphere';
 import CursorFollow from '@/components/CursorFollow';
+import MobileBanner from '@/components/MobileBanner';
 import ScrollProgress from '@/components/ScrollProgress';
 import Reveal from '@/components/Reveal';
 import HeroIntro from '@/components/scenes/HeroIntro';
@@ -19,6 +20,7 @@ export default function Home() {
       <Atmosphere />
       <CursorFollow />
       <ScrollProgress />
+      <MobileBanner />
       <main className="relative z-10">
         <HeroIntro />
         <ColdOpen />

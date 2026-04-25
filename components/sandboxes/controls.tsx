@@ -4,7 +4,7 @@ import type { ReactNode, TextareaHTMLAttributes, InputHTMLAttributes } from 'rea
 import LoadingDots from '@/components/primitives/LoadingDots';
 
 const FIELD_BASE =
-  'w-full bg-ink/60 border border-hairline rounded-md px-3 py-2.5 font-sans text-[14px] text-paper placeholder:text-muted/70 focus:outline-none focus:border-accent/60 focus:ring-1 focus:ring-accent/40 transition-colors';
+  'w-full bg-ink/60 border border-hairline rounded-md px-3 py-2.5 font-sans text-[14px] text-paper placeholder:text-muted/70 focus:outline-none focus:border-accent/60 focus:ring-1 focus:ring-accent/40 transition-colors disabled:opacity-60 disabled:cursor-not-allowed';
 
 export function SandboxTextarea({
   className = '',

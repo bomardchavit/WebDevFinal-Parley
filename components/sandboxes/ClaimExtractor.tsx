@@ -74,6 +74,7 @@ export default function ClaimExtractor() {
           maxLength={500}
           placeholder="Paste a sentence from a negotiation transcript…"
           onChange={(e) => setSegment(e.target.value)}
+          disabled={status === 'loading'}
         />
         <div className="flex items-center justify-between">
           <SampleLink onClick={() => setSegment(SAMPLE)}>Use sample sentence</SampleLink>

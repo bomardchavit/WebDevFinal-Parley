@@ -20,7 +20,7 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const title = "Parley — AI Co-Pilot for Legal Nens";
+const title = "Parley — AI Co-Pilot for Legal Negotiations";
 const description =
   "A real-time AI co-counsel for live legal negotiations. Scripted cold-open demo, three live API-backed sandboxes, and a fully-specified product concept.";
 

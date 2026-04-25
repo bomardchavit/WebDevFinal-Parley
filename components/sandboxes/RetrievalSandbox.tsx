@@ -84,6 +84,7 @@ export default function RetrievalSandbox() {
           maxLength={300}
           placeholder="State a claim the opposing side might make…"
           onChange={(e) => setClaim(e.target.value)}
+          disabled={status === 'loading'}
         />
         <p className="font-sans text-[12px] text-muted">
           Or paste any claim about Meridian&rsquo;s contract, the deposition, or the OSHA report.

@@ -178,7 +178,7 @@ export default function ColdOpen() {
       {/* Demo with parallax */}
       <motion.div
         style={{ y: demoY, opacity: demoOpacity }}
-        className="relative z-10 flex items-start justify-center gap-8 px-8 pb-24"
+        className="relative z-10 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8 px-4 lg:px-8 pb-24"
       >
         <motion.div
           className="flex-1 max-w-[720px]"
