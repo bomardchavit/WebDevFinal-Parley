@@ -6,7 +6,7 @@ import { demoState } from '@/lib/mock-state';
 
 export function Teardown() {
   return (
-    <section className="relative min-h-screen text-paper px-8 py-24">
+    <section className="relative min-h-screen text-paper px-8 py-24" id="teardown">
       <div className="max-w-[1200px] mx-auto">
         <div className="max-w-[640px] mb-14">
           <h2 className="font-serif text-[48px] leading-tight text-paper">

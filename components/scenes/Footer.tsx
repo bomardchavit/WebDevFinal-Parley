@@ -31,7 +31,7 @@ function FooterLink({
 
 export default function Footer() {
   return (
-    <footer className="relative text-paper border-t border-muted/30 py-16 px-6">
+    <footer className="relative text-paper border-t border-muted/30 py-16 px-6" id="footer">
       <div className="mx-auto max-w-[1100px]">
         <div className="grid grid-cols-1 md:grid-cols-[280px_1fr_240px] gap-10 md:gap-12">
           {/* Column 1 — brand */}
@@ -69,9 +69,11 @@ export default function Footer() {
                   PRD (v2.0)
                 </FooterLink>
               </li>
-              <li>
-                <FooterLink href={DEPLOY_URL}>Vercel deploy</FooterLink>
-              </li>
+              {DEPLOY_URL !== '#' && (
+                <li>
+                  <FooterLink href={DEPLOY_URL}>Vercel deploy</FooterLink>
+                </li>
+              )}
             </ul>
           </div>
         </div>

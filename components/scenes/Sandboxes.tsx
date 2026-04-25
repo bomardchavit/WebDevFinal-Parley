@@ -29,12 +29,12 @@ export default function Sandboxes() {
     );
 
   return (
-    <section className="relative text-paper py-24 px-6">
+    <section className="relative text-paper py-24 px-6" id="sandboxes">
       <div className="mx-auto max-w-[960px]">
         <p className="font-sans text-[12px] tracking-[0.2em] uppercase text-muted mb-6">
           Try it yourself
         </p>
-        <h2 className="font-serif text-[44px] leading-[1.1] tracking-tight mb-4">
+        <h2 className="font-serif text-[48px] leading-[1.1] tracking-tight mb-4">
           Three live tools. Real APIs. No accounts.
         </h2>
         <p className="font-sans text-[18px] leading-[1.55] text-paper/75 max-w-[640px] mb-12">

@@ -24,6 +24,7 @@ type Claim = { id: string; text: string };
 
 type Props = {
   isOpposingSpeaking?: boolean;
+  isUserSpeaking?: boolean;
   latestOpposingLine?: TranscriptLine | null;
   latestClaim?: Claim | null;
   latestEvidence?: EvidenceCardData | null;
@@ -79,6 +80,7 @@ function findClaimMatch(caption: string, claim: string): string | null {
 
 export default function MockVideoCall({
   isOpposingSpeaking = false,
+  isUserSpeaking = false,
   latestOpposingLine = null,
   latestClaim = null,
   latestEvidence = null,
@@ -379,8 +381,18 @@ export default function MockVideoCall({
           </span>
         </div>
 
-        {/* PIP "you" tile */}
-        <div className="absolute bottom-3 right-5 w-[160px] h-[100px] bg-ink border border-hairline rounded-md overflow-hidden shadow-lg shadow-black/40 z-10">
+        {/* PIP "you" tile — green ring + brightened border when user speaks */}
+        <motion.div
+          className="absolute bottom-3 right-5 w-[160px] h-[100px] bg-ink rounded-md overflow-hidden shadow-lg shadow-black/40 z-10"
+          animate={{
+            borderColor: isUserSpeaking ? '#4ade80' : '#2A3240',
+            boxShadow: isUserSpeaking
+              ? '0 0 0 2px rgba(74, 222, 128, 0.45), 0 10px 15px -3px rgba(0,0,0,0.4)'
+              : '0 10px 15px -3px rgba(0,0,0,0.4)',
+          }}
+          transition={{ duration: 0.25 }}
+          style={{ borderWidth: 1, borderStyle: 'solid' }}
+        >
           <div className="relative w-full h-full bg-gradient-to-br from-[#151B24] to-[#0d1117] flex items-center justify-center">
             <svg
               viewBox="0 0 100 100"
@@ -395,7 +407,7 @@ export default function MockVideoCall({
               You • Meridian Logistics
             </span>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Live caption strip — between video area and control bar */}

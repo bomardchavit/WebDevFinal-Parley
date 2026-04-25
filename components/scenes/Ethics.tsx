@@ -4,12 +4,12 @@ import ExpandableCard from '@/components/primitives/ExpandableCard';
 
 export default function Ethics() {
   return (
-    <section className="relative text-paper py-24 px-6">
+    <section className="relative text-paper py-24 px-6" id="ethics">
       <div className="mx-auto max-w-[880px]">
         <p className="font-sans text-[12px] tracking-[0.2em] uppercase text-muted mb-6">
           Ethics and limits
         </p>
-        <h2 className="font-serif text-[42px] leading-[1.12] tracking-tight mb-4">
+        <h2 className="font-serif text-[48px] leading-[1.1] tracking-tight mb-4">
           Things this product cannot do, will not do, and should not be trusted to do alone.
         </h2>
         <p className="font-sans text-[17px] leading-[1.55] text-paper/75 max-w-[640px] mb-12">

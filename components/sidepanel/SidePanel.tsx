@@ -57,14 +57,14 @@ export default function SidePanel({
   };
 
   return (
-    <aside className="w-[380px] bg-card border border-hairline rounded-2xl p-4 flex flex-col text-paper shadow-xl shadow-black/30">
+    <aside className="w-[380px] max-h-[calc(100vh-120px)] bg-card border border-hairline rounded-2xl p-4 flex flex-col text-paper shadow-xl shadow-black/30 overflow-y-auto">
       <div className="h-[88px] shrink-0">
         <BluffMeter sample={state.currentBluff} />
       </div>
 
       <div className="h-px bg-hairline my-3 shrink-0" />
 
-      <div className="flex-1 min-h-[180px] flex flex-col">
+      <div className="min-h-[180px] max-h-[260px] flex flex-col overflow-hidden">
         <Transcript lines={state.transcript} highlightedLineId={highlightedLineId} />
       </div>
 

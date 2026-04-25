@@ -107,6 +107,7 @@ export default function ColdOpen() {
   const showPausedOverlay = pausedByInteraction && !isPlaying;
   const lastLine = state.transcript[state.transcript.length - 1];
   const isOpposingSpeaking = lastLine?.speaker === 'opposing';
+  const isUserSpeaking = lastLine?.speaker === 'user';
   const latestOpposingLine =
     [...state.transcript].reverse().find((l) => l.speaker === 'opposing') ?? null;
   const hasStarted = state.transcript.length > 0;
@@ -139,6 +140,7 @@ export default function ColdOpen() {
   return (
     <section
       ref={sectionRef}
+      id="cold-open"
       className="relative min-h-screen text-paper overflow-hidden"
     >
       {/* Section header */}
@@ -191,6 +193,7 @@ export default function ColdOpen() {
         >
           <MockVideoCall
             isOpposingSpeaking={isOpposingSpeaking}
+            isUserSpeaking={isUserSpeaking}
             latestOpposingLine={latestOpposingLine}
             latestClaim={state.latestClaim}
             latestEvidence={latestEvidence}

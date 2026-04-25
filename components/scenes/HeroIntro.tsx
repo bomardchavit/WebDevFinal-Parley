@@ -56,15 +56,17 @@ export default function HeroIntro() {
     target: sectionRef,
     offset: ['start start', 'end start'],
   });
+  // Softened in audit pass — Atmosphere drifts on the same scroll, so a
+  // smaller hero parallax avoids dueling motion. Just enough to feel parallax-y.
   const heroScale = useTransform(
     scrollYProgress,
     [0, 1],
-    reducedMotion ? [1, 1] : [1, 0.92],
+    reducedMotion ? [1, 1] : [1, 0.96],
   );
   const heroY = useTransform(
     scrollYProgress,
     [0, 1],
-    reducedMotion ? ['0%', '0%'] : ['0%', '-12%'],
+    reducedMotion ? ['0%', '0%'] : ['0%', '-6%'],
   );
   const heroOpacity = useTransform(
     scrollYProgress,
@@ -81,6 +83,7 @@ export default function HeroIntro() {
   return (
     <section
       ref={sectionRef}
+      id="hero"
       className="relative min-h-screen flex flex-col text-paper overflow-hidden"
     >
       {/* Faint vertical center rule — Atmosphere component provides the rest */}
@@ -159,33 +162,57 @@ export default function HeroIntro() {
             </span>
           </motion.div>
 
-          {/* Headline — word stagger */}
+          {/* Headline — character stagger. Each word renders as a span of
+              chars; chars spring up sequentially across the whole line for an
+              even cadence regardless of word length. */}
           <h1 className="font-serif font-medium text-[clamp(44px,8.5vw,104px)] leading-[1.02] tracking-[-0.02em] text-paper mb-10">
-            {HEADLINE_WORDS.map((word, i) => (
-              <motion.span
-                key={i}
-                className="inline-block mr-[0.22em]"
-                initial={
-                  reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }
-                }
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  ...spring,
-                  delay: reducedMotion ? 0 : 0.18 + i * 0.08,
-                }}
-              >
-                {word.accent ? (
-                  <>
-                    <span className="underline decoration-accent decoration-[3px] underline-offset-[8px]">
-                      late
-                    </span>
-                    .
-                  </>
-                ) : (
-                  word.text
-                )}
-              </motion.span>
-            ))}
+            {(() => {
+              let charIndex = 0;
+              return HEADLINE_WORDS.map((word, wi) => {
+                const isLastWord = wi === HEADLINE_WORDS.length - 1;
+                // For the accent word ("late."), render "late" with underline +
+                // its trailing period as separate chars so the period falls last.
+                const chars = word.accent
+                  ? ['l', 'a', 't', 'e', '.']
+                  : word.text.split('');
+                const wordSpan = (
+                  <span
+                    key={wi}
+                    className={`inline-block whitespace-nowrap ${
+                      isLastWord ? '' : 'mr-[0.22em]'
+                    }`}
+                  >
+                    {chars.map((ch, ci) => {
+                      const i = charIndex++;
+                      const isAccentRun = word.accent && ci < 4; // l-a-t-e
+                      return (
+                        <motion.span
+                          key={ci}
+                          className={
+                            isAccentRun
+                              ? 'inline-block underline decoration-accent decoration-[3px] underline-offset-[8px]'
+                              : 'inline-block'
+                          }
+                          initial={
+                            reducedMotion
+                              ? { opacity: 1, y: 0 }
+                              : { opacity: 0, y: 28 }
+                          }
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            ...spring,
+                            delay: reducedMotion ? 0 : 0.18 + i * 0.03,
+                          }}
+                        >
+                          {ch}
+                        </motion.span>
+                      );
+                    })}
+                  </span>
+                );
+                return wordSpan;
+              });
+            })()}
           </h1>
 
           {/* Subhead */}

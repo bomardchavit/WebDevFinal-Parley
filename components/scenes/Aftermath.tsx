@@ -74,7 +74,7 @@ export default function Aftermath() {
     : ({ type: 'spring', stiffness: 360, damping: 32 } as const);
 
   return (
-    <section className="relative text-paper py-32 px-8 overflow-hidden">
+    <section id="aftermath" className="relative text-paper py-32 px-8 overflow-hidden">
 
       <div className="relative z-10 max-w-[1080px] mx-auto">
         {/* Eyebrow */}

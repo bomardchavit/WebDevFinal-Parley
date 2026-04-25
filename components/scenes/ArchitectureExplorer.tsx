@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MousePointerClick } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
+import { TOKENS } from '@/lib/tokens';
 
 type NodeId =
   | 'capture'
@@ -122,8 +123,10 @@ const NODE_IDS = Object.keys(NODES) as NodeId[];
 const LIVE_IDS = NODE_IDS.filter((id) => COMPONENTS[id].status === 'live');
 const SCRIPTED_IDS = NODE_IDS.filter((id) => COMPONENTS[id].status === 'scripted');
 
-const ACCENT = '#8B0000';
-const MUTED = '#6B6B6B';
+// Mirror of design tokens — kept here for SVG attribute use (stroke/fill
+// can't accept Tailwind classes). Source of truth: tailwind.config.ts.
+const ACCENT = TOKENS.accent;
+const MUTED = TOKENS.muted;
 
 // Pull endpoints back along the edge vector by the node's radius so the
 // arrowhead tip touches the circle boundary instead of disappearing
@@ -392,12 +395,12 @@ export default function ArchitectureExplorer() {
     activeNode !== null && (activeNode === a || activeNode === b);
 
   return (
-    <section className="relative text-paper py-24 px-6">
+    <section className="relative text-paper py-24 px-6" id="architecture">
       <div className="mx-auto max-w-[1100px]">
         <p className="font-sans text-[12px] tracking-[0.2em] uppercase text-muted mb-6">
           How it works
         </p>
-        <h2 className="font-serif text-[44px] leading-[1.1] tracking-tight mb-4">
+        <h2 className="font-serif text-[48px] leading-[1.1] tracking-tight mb-4">
           Seven components, four of them real.
         </h2>
         <p className="font-sans text-[18px] leading-[1.55] text-paper/75 max-w-[680px] mb-12">

@@ -41,7 +41,10 @@ export default function ExpandableCard({
       aria-expanded={open}
       onClick={toggle}
       onKeyDown={onKey}
-      className="border border-hairline bg-card/60 rounded-xl px-4 py-4 cursor-pointer hover:border-muted transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      whileHover={
+        reducedMotion ? undefined : { y: -2 }
+      }
+      className="border border-hairline bg-card/60 rounded-xl px-4 py-4 cursor-pointer hover:border-paper/40 hover:bg-card/80 hover:shadow-lg hover:shadow-black/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <motion.div layout="position" className="flex flex-col gap-1">
         <div className="font-sans font-semibold text-[16px] text-paper leading-snug">

@@ -2,7 +2,7 @@ import { PullQuote } from '@/components/primitives/PullQuote';
 
 export function ProblemStatement() {
   return (
-    <section className="relative text-paper py-32 px-6 overflow-hidden">
+    <section id="problem" className="relative text-paper py-32 px-6 overflow-hidden">
 
       <div className="relative z-10 mx-auto max-w-[680px]">
         <p className="font-sans text-[12px] tracking-[0.2em] uppercase text-muted mb-8">
