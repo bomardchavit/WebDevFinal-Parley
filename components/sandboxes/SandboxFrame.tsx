@@ -26,7 +26,7 @@ export default function SandboxFrame({ title, subtitle, footerLine, children }: 
 
       <div className="flex flex-col gap-4">{children}</div>
 
-      <footer className="font-mono text-[10px] tracking-[0.18em] uppercase text-muted pt-3 border-t border-paper/8">
+      <footer className="font-mono text-[12px] text-paper/55 pt-3 border-t border-paper/8">
         {footerLine}
       </footer>
     </div>

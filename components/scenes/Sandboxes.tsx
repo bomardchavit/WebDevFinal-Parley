@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Eyebrow from '@/components/Eyebrow';
 import Tabs from '@/components/primitives/Tabs';
 import ClaimExtractor from '@/components/sandboxes/ClaimExtractor';
 import CitationChecker from '@/components/sandboxes/CitationChecker';
@@ -31,9 +32,9 @@ export default function Sandboxes() {
   return (
     <section className="relative text-paper py-24 px-6" id="sandboxes">
       <div className="mx-auto max-w-[960px]">
-        <p className="font-sans text-[12px] tracking-[0.2em] uppercase text-muted mb-6">
-          Try it yourself
-        </p>
+        <div className="mb-6">
+          <Eyebrow>Try it yourself</Eyebrow>
+        </div>
         <h2 className="font-serif text-[48px] leading-[1.1] tracking-tight mb-4">
           Three live tools. Real APIs. No accounts.
         </h2>

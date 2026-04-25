@@ -19,7 +19,7 @@ export default function SectionDivider({ eyebrow, align = 'center' }: Props) {
       }`}
     >
       {align === 'left' && eyebrow && (
-        <span className="font-mono text-[10px] tracking-[0.28em] uppercase text-muted shrink-0">
+        <span className="font-serif italic text-[14px] text-paper/75 shrink-0">
           {eyebrow}
         </span>
       )}
@@ -36,7 +36,7 @@ export default function SectionDivider({ eyebrow, align = 'center' }: Props) {
         }}
       />
       {align === 'center' && eyebrow && (
-        <span className="font-mono text-[10px] tracking-[0.28em] uppercase text-muted whitespace-nowrap">
+        <span className="font-serif italic text-[14px] text-paper/75 whitespace-nowrap">
           {eyebrow}
         </span>
       )}

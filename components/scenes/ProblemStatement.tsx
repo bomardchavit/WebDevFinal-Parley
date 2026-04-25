@@ -1,13 +1,14 @@
 import { PullQuote } from '@/components/primitives/PullQuote';
+import Eyebrow from '@/components/Eyebrow';
 
 export function ProblemStatement() {
   return (
     <section id="problem" className="relative text-paper py-32 px-6 overflow-hidden">
 
       <div className="relative z-10 mx-auto max-w-[680px]">
-        <p className="font-sans text-[12px] tracking-[0.2em] uppercase text-muted mb-8">
-          The Problem
-        </p>
+        <div className="mb-8">
+          <Eyebrow>The problem</Eyebrow>
+        </div>
 
         <h2 className="font-serif text-[48px] leading-[1.1] tracking-tight mb-12">
           Good lawyers lose negotiations for reasons that have nothing to do with the law.

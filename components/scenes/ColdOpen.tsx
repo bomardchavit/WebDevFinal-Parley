@@ -8,6 +8,7 @@ import {
   useScroll,
   useTransform,
 } from 'framer-motion';
+import Eyebrow from '@/components/Eyebrow';
 import MockVideoCall from '@/components/MockVideoCall';
 import SidePanel from '@/components/sidepanel/SidePanel';
 import { useTimeline } from '@/lib/timeline';
@@ -146,9 +147,9 @@ export default function ColdOpen() {
       {/* Section header */}
       <div className="relative z-10 pt-14 pb-6 px-8">
         <div className="max-w-[1200px] mx-auto flex flex-col items-center gap-3 text-center">
-          <span className="font-mono text-[10px] tracking-[0.28em] uppercase text-muted">
-            Cold open · scripted demo · 30 seconds
-          </span>
+          <Eyebrow align="center" caption="Scripted demo · 30 seconds">
+            Cold open
+          </Eyebrow>
           <AnimatePresence mode="wait">
             <motion.div
               key={beat.label}
@@ -158,18 +159,18 @@ export default function ColdOpen() {
               animate={{ opacity: 1, y: 0 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: reducedMotion ? 0 : 0.25, ease: 'easeOut' }}
-              className="flex flex-col items-center gap-1.5"
+              className="flex flex-col items-center gap-2"
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden
-                  className={`w-1.5 h-1.5 rounded-full ${TONE_DOT[beat.tone]}`}
+                  className={`w-2 h-2 rounded-full ${TONE_DOT[beat.tone]}`}
                 />
-                <span className="font-mono text-[11px] tracking-[0.18em] uppercase text-paper">
+                <span className="font-sans text-[13px] font-medium tracking-[0.04em] text-paper">
                   {beat.label}
                 </span>
               </div>
-              <p className="font-serif italic text-[15px] leading-[1.4] text-muted max-w-[560px]">
+              <p className="font-serif italic text-[17px] leading-[1.4] text-paper/75 max-w-[600px]">
                 {beat.detail}
               </p>
             </motion.div>

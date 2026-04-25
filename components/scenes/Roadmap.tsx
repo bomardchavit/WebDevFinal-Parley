@@ -1,3 +1,5 @@
+import Eyebrow from '@/components/Eyebrow';
+
 const ITEMS: Array<{ version: string; title: string; body: string }> = [
   {
     version: 'v1.1',
@@ -30,9 +32,9 @@ export default function Roadmap() {
   return (
     <section className="relative text-paper py-24 px-6" id="roadmap">
       <div className="mx-auto max-w-[880px]">
-        <p className="font-sans text-[12px] tracking-[0.2em] uppercase text-muted mb-6">
-          What&rsquo;s next
-        </p>
+        <div className="mb-6">
+          <Eyebrow>What&rsquo;s next</Eyebrow>
+        </div>
         <h2 className="font-serif text-[48px] leading-[1.1] tracking-tight mb-4">
           What would have helped the Meridian team in that call.
         </h2>

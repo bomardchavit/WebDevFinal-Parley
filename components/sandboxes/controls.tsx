@@ -105,7 +105,7 @@ export function FieldLabel({ htmlFor, children }: { htmlFor: string; children: R
   return (
     <label
       htmlFor={htmlFor}
-      className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted"
+      className="font-serif italic text-[14px] text-paper/80"
     >
       {children}
     </label>

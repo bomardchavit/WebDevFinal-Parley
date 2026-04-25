@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MousePointerClick } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 import { TOKENS } from '@/lib/tokens';
+import Eyebrow from '@/components/Eyebrow';
 
 type NodeId =
   | 'capture'
@@ -397,9 +398,9 @@ export default function ArchitectureExplorer() {
   return (
     <section className="relative text-paper py-24 px-6" id="architecture">
       <div className="mx-auto max-w-[1100px]">
-        <p className="font-sans text-[12px] tracking-[0.2em] uppercase text-muted mb-6">
-          How it works
-        </p>
+        <div className="mb-6">
+          <Eyebrow>How it works</Eyebrow>
+        </div>
         <h2 className="font-serif text-[48px] leading-[1.1] tracking-tight mb-4">
           Seven components, four of them real.
         </h2>

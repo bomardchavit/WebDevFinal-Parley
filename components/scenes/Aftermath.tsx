@@ -87,8 +87,12 @@ export default function Aftermath() {
           transition={spring}
           className="flex items-center gap-2 mb-8"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden />
-          <span className="font-mono text-[11px] tracking-[0.28em] uppercase text-muted">
+          <span
+            className="block w-[3px] h-[18px] rounded-sm bg-accent shrink-0"
+            style={{ boxShadow: '0 0 12px rgba(139, 0, 0, 0.5)' }}
+            aria-hidden
+          />
+          <span className="font-serif italic text-[16px] text-paper">
             In thirty seconds
           </span>
         </motion.div>
@@ -125,17 +129,17 @@ export default function Aftermath() {
             >
               <div className="flex items-center gap-2 mb-3">
                 <span
-                  className={`w-1.5 h-1.5 rounded-full ${TONE_DOT[stat.tone]}`}
+                  className={`w-2 h-2 rounded-full ${TONE_DOT[stat.tone]}`}
                   aria-hidden
                 />
-                <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-muted">
+                <span className="font-serif italic text-[14px] text-paper/85">
                   {stat.label}
                 </span>
               </div>
               <div className="font-serif text-[64px] leading-none text-paper mb-3">
                 <Counter to={stat.value} reducedMotion={reducedMotion} />
               </div>
-              <p className="font-sans text-[13px] leading-[1.5] text-muted">
+              <p className="font-sans text-[14px] leading-[1.5] text-paper/65">
                 {stat.detail}
               </p>
             </motion.div>

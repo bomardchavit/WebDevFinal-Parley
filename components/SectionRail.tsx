@@ -68,10 +68,10 @@ export default function SectionRail() {
             aria-label={`Jump to ${s.label}`}
           >
             <span
-              className={`font-mono text-[10px] tracking-[0.22em] uppercase transition-all duration-200 ${
+              className={`font-serif italic text-[14px] transition-all duration-200 whitespace-nowrap ${
                 isActive
                   ? 'text-paper opacity-100'
-                  : 'text-muted opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 -translate-x-1 group-hover:translate-x-0 group-focus-visible:translate-x-0'
+                  : 'text-paper/70 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 -translate-x-1 group-hover:translate-x-0 group-focus-visible:translate-x-0'
               }`}
             >
               {s.label}

@@ -1,14 +1,15 @@
 'use client';
 
 import ExpandableCard from '@/components/primitives/ExpandableCard';
+import Eyebrow from '@/components/Eyebrow';
 
 export default function Ethics() {
   return (
     <section className="relative text-paper py-24 px-6" id="ethics">
       <div className="mx-auto max-w-[880px]">
-        <p className="font-sans text-[12px] tracking-[0.2em] uppercase text-muted mb-6">
-          Ethics and limits
-        </p>
+        <div className="mb-6">
+          <Eyebrow>Ethics and limits</Eyebrow>
+        </div>
         <h2 className="font-serif text-[48px] leading-[1.1] tracking-tight mb-4">
           Things this product cannot do, will not do, and should not be trusted to do alone.
         </h2>

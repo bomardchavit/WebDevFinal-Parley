@@ -44,7 +44,7 @@ export default function Footer() {
 
           {/* Column 2 — stack */}
           <div>
-            <p className="font-sans text-[12px] uppercase tracking-[0.16em] text-muted mb-3">
+            <p className="font-serif italic text-[14px] text-paper/85 mb-3">
               Stack
             </p>
             <p className="font-mono text-[13px] text-paper/80 leading-[1.7]">
@@ -57,7 +57,7 @@ export default function Footer() {
 
           {/* Column 3 — links */}
           <div>
-            <p className="font-sans text-[12px] uppercase tracking-[0.16em] text-muted mb-3">
+            <p className="font-serif italic text-[14px] text-paper/85 mb-3">
               Links
             </p>
             <ul className="flex flex-col gap-2">

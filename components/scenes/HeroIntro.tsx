@@ -104,17 +104,18 @@ export default function HeroIntro() {
           style={{ background: 'rgba(5, 7, 10, 0.95)' }}
         >
           <motion.span
-            className="font-mono text-[11px] tracking-[0.32em] uppercase text-muted flex items-center gap-2"
+            className="font-serif italic text-[18px] text-paper/80 flex items-center gap-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 1, 1, 0] }}
             transition={{ duration: 1.6, times: [0, 0.15, 0.85, 1], delay: 0.1 }}
           >
             <motion.span
-              className="inline-block w-1.5 h-1.5 rounded-full bg-accent"
+              className="inline-block w-2 h-2 rounded-full bg-accent"
+              style={{ boxShadow: '0 0 16px rgba(139, 0, 0, 0.7)' }}
               animate={{ opacity: [0.3, 1, 0.3] }}
               transition={{ duration: 0.8, repeat: Infinity, ease: 'easeInOut' }}
             />
-            Initializing session · Listening
+            Initializing session — listening
           </motion.span>
         </motion.div>
       )}
@@ -125,11 +126,11 @@ export default function HeroIntro() {
           <span className="font-serif text-[22px] leading-none text-paper">
             Parley
           </span>
-          <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-muted">
-            v0.1 · showcase build
+          <span className="font-serif italic text-[13px] text-paper/55">
+            v0.1, showcase build
           </span>
         </div>
-        <span className="hidden md:inline font-mono text-[10px] tracking-[0.22em] uppercase text-muted">
+        <span className="hidden md:inline font-serif italic text-[13px] text-paper/55">
           Hawthorne v. Meridian Logistics
         </span>
       </header>
@@ -140,16 +141,17 @@ export default function HeroIntro() {
         className="relative z-10 flex-1 flex items-center justify-center px-8"
       >
         <div className="w-full max-w-[960px] text-center">
-          {/* Eyebrow */}
+          {/* Eyebrow — pulsing accent dot + serif italic editorial line */}
           <motion.div
             {...fade(0)}
-            className="flex items-center justify-center gap-2 mb-8"
+            className="flex items-center justify-center gap-3 mb-8"
           >
             <motion.span
               aria-hidden
-              className="w-1.5 h-1.5 rounded-full bg-accent"
+              className="block w-2 h-2 rounded-full bg-accent shrink-0"
+              style={{ boxShadow: '0 0 16px rgba(139, 0, 0, 0.7)' }}
               animate={
-                reducedMotion ? { opacity: 0.8 } : { opacity: [0.4, 1, 0.4] }
+                reducedMotion ? { opacity: 0.85 } : { opacity: [0.45, 1, 0.45] }
               }
               transition={
                 reducedMotion
@@ -157,8 +159,8 @@ export default function HeroIntro() {
                   : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
               }
             />
-            <span className="font-mono text-[11px] tracking-[0.28em] uppercase text-muted">
-              AI co-counsel · live legal negotiations
+            <span className="font-serif italic text-[16px] text-paper/80 leading-none">
+              An AI co-counsel for live legal negotiations
             </span>
           </motion.div>
 
@@ -242,8 +244,8 @@ export default function HeroIntro() {
         {...fade(1.6)}
         className="relative z-10 pb-10 flex flex-col items-center gap-2 text-muted"
       >
-        <span className="font-mono text-[10px] tracking-[0.28em] uppercase">
-          Scroll to scrub the negotiation
+        <span className="font-serif italic text-[14px] text-paper/65">
+          Scroll to enter the call
         </span>
         <motion.div
           animate={reducedMotion ? undefined : { y: [0, 4, 0] }}
@@ -270,15 +272,15 @@ function FeatureTick({
   const [hovered, setHovered] = useState(false);
   return (
     <span
-      className="relative px-3 py-1.5 rounded-full border border-hairline/60 hover:border-muted hover:bg-card/40 transition-colors cursor-default"
+      className="relative px-3.5 py-1.5 rounded-full border border-paper/12 bg-paper/[0.02] hover:border-paper/30 hover:bg-paper/[0.06] transition-colors cursor-default"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
       tabIndex={0}
     >
-      <span className="flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] uppercase text-muted">
-        <span className={`w-1 h-1 rounded-full ${TONE_DOT[tick.tone]}`} aria-hidden />
+      <span className="flex items-center gap-2 font-sans text-[13px] text-paper/85">
+        <span className={`w-1.5 h-1.5 rounded-full ${TONE_DOT[tick.tone]}`} aria-hidden />
         {tick.label}
       </span>
       <AnimatePresence>
