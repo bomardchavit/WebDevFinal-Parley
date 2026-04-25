@@ -8,8 +8,6 @@ import MockVideoCall from '@/components/MockVideoCall';
 import SidePanel from '@/components/sidepanel/SidePanel';
 import { useTimeline } from '@/lib/timeline';
 
-const EXPLAINER_HOLD_MS = 3200;
-
 type Beat = {
   label: string;
   detail: string;
@@ -113,8 +111,9 @@ export default function ColdOpen() {
   const beat = beatFor(progress);
 
   // First-occurrence explainer system: when each kind of analysis fires for
-  // the first time during this load, pause the timeline and surface a short
-  // pedagogical card explaining what Parley just did. Subsequent occurrences
+  // the first time during this load, pause the timeline and surface a
+  // pedagogical card explaining what Parley just did. The card stays until
+  // the visitor clicks Continue (or hits Enter / Esc). Subsequent occurrences
   // play through normally.
   const [explainer, setExplainer] = useState<ExplainerStep | null>(null);
   const shownRef = useRef<Record<ExplainerStep, boolean>>({
@@ -147,14 +146,10 @@ export default function ColdOpen() {
     }
   }, [state.verdicts.length, pause]);
 
-  useEffect(() => {
-    if (!explainer) return;
-    const t = window.setTimeout(() => {
-      setExplainer(null);
-      play();
-    }, EXPLAINER_HOLD_MS);
-    return () => window.clearTimeout(t);
-  }, [explainer, play]);
+  const handleExplainerContinue = useCallback(() => {
+    setExplainer(null);
+    play();
+  }, [play]);
 
   const spring = reducedMotion
     ? { duration: 0 }
@@ -272,7 +267,7 @@ export default function ColdOpen() {
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden"
             >
-              <Explainer step={explainer} durationMs={EXPLAINER_HOLD_MS} />
+              <Explainer step={explainer} onContinue={handleExplainerContinue} />
             </motion.div>
           )}
         </AnimatePresence>
