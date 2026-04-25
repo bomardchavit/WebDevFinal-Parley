@@ -29,9 +29,11 @@ export default function SidePanel({
   const reducedMotion = useReducedMotion() ?? false;
   const modeLabel = mode === 'scripted' ? 'Scripted demo' : 'Live API';
 
+  // Softer spring so cards don't pop in too fast — gives the visitor time to
+  // see them arrive instead of just appearing.
   const cardSpring = reducedMotion
     ? { duration: 0 }
-    : ({ type: 'spring', stiffness: 400, damping: 32 } as const);
+    : ({ type: 'spring', stiffness: 240, damping: 26 } as const);
   const fadeExit = { opacity: 0, transition: { duration: reducedMotion ? 0 : 0.15 } };
 
   const [hoveredClaimId, setHoveredClaimId] = useState<string | null>(null);

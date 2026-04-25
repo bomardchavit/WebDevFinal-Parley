@@ -1,11 +1,14 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Eyebrow from '@/components/Eyebrow';
+import Explainer, { type ExplainerStep } from '@/components/Explainer';
 import MockVideoCall from '@/components/MockVideoCall';
 import SidePanel from '@/components/sidepanel/SidePanel';
 import { useTimeline } from '@/lib/timeline';
+
+const EXPLAINER_HOLD_MS = 3200;
 
 type Beat = {
   label: string;
@@ -109,6 +112,50 @@ export default function ColdOpen() {
   const latestVerdict = state.verdicts[state.verdicts.length - 1] ?? null;
   const beat = beatFor(progress);
 
+  // First-occurrence explainer system: when each kind of analysis fires for
+  // the first time during this load, pause the timeline and surface a short
+  // pedagogical card explaining what Parley just did. Subsequent occurrences
+  // play through normally.
+  const [explainer, setExplainer] = useState<ExplainerStep | null>(null);
+  const shownRef = useRef<Record<ExplainerStep, boolean>>({
+    claim: false,
+    evidence: false,
+    verdict: false,
+  });
+
+  useEffect(() => {
+    if (state.latestClaim && !shownRef.current.claim) {
+      shownRef.current.claim = true;
+      setExplainer('claim');
+      pause();
+    }
+  }, [state.latestClaim, pause]);
+
+  useEffect(() => {
+    if (state.evidence.length > 0 && !shownRef.current.evidence) {
+      shownRef.current.evidence = true;
+      setExplainer('evidence');
+      pause();
+    }
+  }, [state.evidence.length, pause]);
+
+  useEffect(() => {
+    if (state.verdicts.length > 0 && !shownRef.current.verdict) {
+      shownRef.current.verdict = true;
+      setExplainer('verdict');
+      pause();
+    }
+  }, [state.verdicts.length, pause]);
+
+  useEffect(() => {
+    if (!explainer) return;
+    const t = window.setTimeout(() => {
+      setExplainer(null);
+      play();
+    }, EXPLAINER_HOLD_MS);
+    return () => window.clearTimeout(t);
+  }, [explainer, play]);
+
   const spring = reducedMotion
     ? { duration: 0 }
     : ({ type: 'spring', stiffness: 360, damping: 32 } as const);
@@ -210,6 +257,25 @@ export default function ColdOpen() {
             </p>
           </div>
         </motion.div>
+
+        {/* Explainer slot — pauses timeline + surfaces a pedagogical card the
+            first time each analysis step fires. Animates height to slot in
+            between control bar and columns without shifting layout abruptly. */}
+        <AnimatePresence initial={false}>
+          {explainer && (
+            <motion.div
+              key="explainer-slot"
+              layout
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden"
+            >
+              <Explainer step={explainer} durationMs={EXPLAINER_HOLD_MS} />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Two-column body — call (left) + analysis (right) */}
         <div className="flex flex-col lg:flex-row items-stretch justify-center gap-3 lg:gap-4">
