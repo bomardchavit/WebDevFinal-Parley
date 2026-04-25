@@ -47,21 +47,31 @@ export default function Roadmap() {
           {/* Vertical connecting line, behind the items */}
           <span
             aria-hidden
-            className="absolute left-[80px] top-2 bottom-2 w-px bg-muted/20"
+            className="absolute left-[80px] top-2 bottom-2 w-px bg-paper/15"
           />
 
           {ITEMS.map((item) => (
             <li key={item.version} className="relative flex items-start gap-6">
               <div className="w-[80px] shrink-0 pt-1">
-                <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-accent/80">
+                {/* Version chip — strong paper contrast that doesn't blend
+                    into the atmosphere's red glow, with a small accent block
+                    for the brand pulse */}
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-paper bg-paper/[0.06] border border-paper/20 rounded px-2 py-0.5">
+                  <span
+                    aria-hidden
+                    className="block w-1.5 h-1.5 rounded-sm bg-accent"
+                    style={{ boxShadow: '0 0 6px rgba(139, 0, 0, 0.7)' }}
+                  />
                   {item.version}
                 </span>
               </div>
 
-              {/* Dot sitting on the vertical line */}
+              {/* Dot sitting on the vertical line — accent fill with a
+                  paper-colored ring so it pops against any backdrop */}
               <span
                 aria-hidden
-                className="absolute left-[76px] top-[10px] w-2 h-2 rounded-full bg-accent/70 ring-2 ring-ink"
+                className="absolute left-[76px] top-[12px] w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-paper/30"
+                style={{ boxShadow: '0 0 12px rgba(139, 0, 0, 0.8)' }}
               />
 
               <div className="flex-1 pl-4">
