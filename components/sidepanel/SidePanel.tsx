@@ -38,6 +38,19 @@ export default function SidePanel({
 
   const [hoveredClaimId, setHoveredClaimId] = useState<string | null>(null);
   const firstHoverFiredRef = useRef(false);
+  const asideRef = useRef<HTMLElement>(null);
+
+  // Auto-scroll the aside to the bottom when a new evidence card or verdict
+  // arrives, so the latest analysis is always in view (was being clipped
+  // below the fold once the panel filled up).
+  useEffect(() => {
+    const el = asideRef.current;
+    if (!el) return;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    });
+  }, [state.evidence.length, state.verdicts.length, reducedMotion]);
 
   // Map claimId → most recent transcript line at-or-before that claim's t_ms.
   // Used to highlight the originating transcript line on hover.
@@ -62,7 +75,8 @@ export default function SidePanel({
 
   return (
     <aside
-      className="w-[380px] max-h-[calc(100vh-120px)] rounded-2xl p-4 flex flex-col text-paper overflow-y-auto backdrop-blur-md bg-ink/45 border border-paper/10"
+      ref={asideRef}
+      className="w-[380px] max-h-[calc(100vh-120px)] rounded-2xl p-4 flex flex-col text-paper overflow-y-auto backdrop-blur-md bg-ink/45 border border-paper/10 scroll-smooth"
       style={{
         boxShadow:
           'inset 0 1px 0 0 rgba(244, 239, 230, 0.06), 0 24px 48px -16px rgba(0, 0, 0, 0.55)',
@@ -74,7 +88,7 @@ export default function SidePanel({
 
       <div className="h-px bg-paper/10 my-3 shrink-0" />
 
-      <div className="min-h-[180px] max-h-[260px] flex flex-col overflow-hidden">
+      <div className="min-h-[200px] max-h-[340px] flex flex-col overflow-hidden">
         <Transcript lines={state.transcript} highlightedLineId={highlightedLineId} />
       </div>
 
