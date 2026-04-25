@@ -8,7 +8,7 @@ type PullQuoteProps = {
 export function PullQuote({ children, attribution }: PullQuoteProps) {
   return (
     <figure className="border-l-4 border-accent pl-8 my-10">
-      <blockquote className="font-serif italic text-[26px] leading-[1.35] text-ink">
+      <blockquote className="font-serif italic text-[26px] leading-[1.35] text-paper">
         {children}
       </blockquote>
       {attribution ? (

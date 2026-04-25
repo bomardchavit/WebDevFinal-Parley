@@ -75,9 +75,57 @@ export default function Aftermath() {
 
   return (
     <section className="relative bg-ink text-paper py-32 px-8 overflow-hidden">
-      <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-hairline" />
+      {/* Shadowy backdrop with a soft spotlight on the pull-quote */}
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 55% 60% at 30% 35%, rgba(21, 27, 36, 1) 0%, rgba(13, 17, 23, 1) 60%, rgba(5, 7, 10, 1) 100%)',
+        }}
+      />
+      {/* Subtle accent glow behind the pull-quote */}
+      <div
+        aria-hidden
+        className="absolute pointer-events-none"
+        style={{
+          top: '20%',
+          left: 0,
+          width: '40%',
+          height: '40%',
+          background:
+            'radial-gradient(ellipse 60% 60% at 0% 50%, rgba(139, 0, 0, 0.12) 0%, rgba(139, 0, 0, 0) 75%)',
+        }}
+      />
+      {/* Edge vignette */}
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 85% 75% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%)',
+        }}
+      />
+      {/* Top fade — bleeds from cold-open */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-24 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(to bottom, rgba(13, 17, 23, 1) 0%, rgba(13, 17, 23, 0) 100%)',
+        }}
+      />
+      {/* Bottom fade — bleeds into the next section */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-24 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(to top, rgba(13, 17, 23, 1) 0%, rgba(13, 17, 23, 0) 100%)',
+        }}
+      />
 
-      <div className="max-w-[1080px] mx-auto">
+      <div className="relative z-10 max-w-[1080px] mx-auto">
         {/* Eyebrow */}
         <motion.div
           initial={

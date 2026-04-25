@@ -83,14 +83,58 @@ export default function HeroIntro() {
       ref={sectionRef}
       className="relative min-h-screen flex flex-col bg-ink text-paper overflow-hidden"
     >
-      {/* Layered backdrop */}
+      {/* Shadowy backdrop: deep ink with a soft spotlight pulled toward the
+          headline. Layered: base radial spotlight, edge vignette, ambient
+          accent glow, faint center rule. */}
       <div
         aria-hidden
-        className="absolute inset-0 bg-gradient-to-b from-ink via-ink to-card pointer-events-none"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 65% 55% at 50% 45%, rgba(21, 27, 36, 1) 0%, rgba(13, 17, 23, 1) 55%, rgba(5, 7, 10, 1) 100%)',
+        }}
       />
+      {/* Soft accent ambient glow — barely perceptible red tint from below */}
+      <motion.div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-[60%] pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 50% 50% at 50% 100%, rgba(139, 0, 0, 0.18) 0%, rgba(139, 0, 0, 0) 70%)',
+        }}
+        animate={
+          reducedMotion
+            ? undefined
+            : { opacity: [0.7, 1, 0.7] }
+        }
+        transition={
+          reducedMotion
+            ? undefined
+            : { duration: 6, repeat: Infinity, ease: 'easeInOut' }
+        }
+      />
+      {/* Edge vignette */}
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.65) 100%)',
+        }}
+      />
+      {/* Faint vertical center rule */}
       <div
         aria-hidden
         className="absolute top-0 bottom-0 left-1/2 w-px bg-hairline/40 pointer-events-none"
+      />
+      {/* Bottom fade — bleeds smoothly into the cold-open section */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-32 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(to top, rgba(13, 17, 23, 1) 0%, rgba(13, 17, 23, 0) 100%)',
+        }}
       />
 
       {/* Top chrome */}
