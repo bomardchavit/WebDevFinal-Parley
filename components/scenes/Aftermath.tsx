@@ -121,7 +121,7 @@ export default function Aftermath() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ ...spring, delay: reducedMotion ? 0 : 0.15 + i * 0.08 }}
-              className="border-t border-hairline pt-5"
+              className="border-t border-paper/15 pt-5"
             >
               <div className="flex items-center gap-2 mb-3">
                 <span

@@ -506,7 +506,13 @@ export default function ArchitectureExplorer() {
 
           <aside className="w-full lg:w-[360px] lg:shrink-0">
             <div className="lg:sticky lg:top-24">
-              <div className="border border-hairline bg-card rounded-md p-6 min-h-[420px]">
+              <div
+                className="rounded-xl p-6 min-h-[420px] backdrop-blur-md bg-ink/45 border border-paper/10"
+                style={{
+                  boxShadow:
+                    'inset 0 1px 0 0 rgba(244, 239, 230, 0.06), 0 24px 48px -16px rgba(0, 0, 0, 0.55)',
+                }}
+              >
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeNode ?? 'default'}

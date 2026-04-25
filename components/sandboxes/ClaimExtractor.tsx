@@ -96,7 +96,7 @@ export default function ClaimExtractor() {
       )}
 
       {status === 'success' && claims.length === 0 && (
-        <div className="border border-hairline rounded-md px-4 py-3 bg-ink/40">
+        <div className="rounded-md px-4 py-3 backdrop-blur-sm bg-paper/[0.03] border border-paper/10">
           <p className="font-sans text-[13px] text-paper/80">
             No verifiable claims detected — the input may be opinion, prediction, or hedged
             language.
@@ -112,11 +112,11 @@ export default function ClaimExtractor() {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: 'spring', stiffness: 400, damping: 32, delay: i * 0.04 }}
-              className="border border-hairline rounded-md bg-ink/40 px-4 py-3 flex flex-col gap-2"
+              className="rounded-md px-4 py-3 flex flex-col gap-2 backdrop-blur-sm bg-paper/[0.03] border border-paper/10 hover:border-paper/20 hover:bg-paper/[0.05] transition-colors"
             >
               <p className="font-sans text-[14px] text-paper leading-snug">{c.text}</p>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] bg-hairline/70 text-paper/90 rounded px-1.5 py-0.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] bg-paper/10 border border-paper/15 text-paper/90 rounded px-1.5 py-0.5">
                   {c.type}
                 </span>
                 {c.entities.length > 0 && (

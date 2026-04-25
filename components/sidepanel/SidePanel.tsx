@@ -15,8 +15,10 @@ type SidePanelProps = {
   onFirstCardHover?: () => void;
 };
 
-const HAIRLINE = '#2A3240';
-const MUTED = '#6B6B6B';
+// Warm low-opacity light borders to match the new glass surface system.
+// rgba values mirror Tailwind's paper/10 and paper/30 modifiers.
+const HAIRLINE = 'rgba(244, 239, 230, 0.10)';
+const MUTED = 'rgba(244, 239, 230, 0.28)';
 const TOOLTIP_DELAY_MS = 400;
 
 export default function SidePanel({
@@ -57,12 +59,18 @@ export default function SidePanel({
   };
 
   return (
-    <aside className="w-[380px] max-h-[calc(100vh-120px)] bg-card border border-hairline rounded-2xl p-4 flex flex-col text-paper shadow-xl shadow-black/30 overflow-y-auto">
+    <aside
+      className="w-[380px] max-h-[calc(100vh-120px)] rounded-2xl p-4 flex flex-col text-paper overflow-y-auto backdrop-blur-md bg-ink/45 border border-paper/10"
+      style={{
+        boxShadow:
+          'inset 0 1px 0 0 rgba(244, 239, 230, 0.06), 0 24px 48px -16px rgba(0, 0, 0, 0.55)',
+      }}
+    >
       <div className="h-[88px] shrink-0">
         <BluffMeter sample={state.currentBluff} />
       </div>
 
-      <div className="h-px bg-hairline my-3 shrink-0" />
+      <div className="h-px bg-paper/10 my-3 shrink-0" />
 
       <div className="min-h-[180px] max-h-[260px] flex flex-col overflow-hidden">
         <Transcript lines={state.transcript} highlightedLineId={highlightedLineId} />
@@ -70,7 +78,7 @@ export default function SidePanel({
 
       {state.evidence.length > 0 && (
         <>
-          <div className="h-px bg-hairline my-3 shrink-0" />
+          <div className="h-px bg-paper/10 my-3 shrink-0" />
           <div className="flex flex-col gap-3">
             <AnimatePresence initial={false}>
               {state.evidence.map((e) => (
@@ -111,7 +119,7 @@ export default function SidePanel({
 
       {state.verdicts.length > 0 && (
         <>
-          <div className="h-px bg-hairline my-3 shrink-0" />
+          <div className="h-px bg-paper/10 my-3 shrink-0" />
           <div className="flex flex-col gap-3">
             <AnimatePresence initial={false}>
               {state.verdicts.map((v) => (
@@ -147,7 +155,7 @@ export default function SidePanel({
         </>
       )}
 
-      <div className="h-px bg-hairline mt-3 mb-2 shrink-0" />
+      <div className="h-px bg-paper/10 mt-3 mb-2 shrink-0" />
       <div className="flex items-center justify-center gap-2">
         {mode === 'live' ? (
           <motion.span
@@ -220,7 +228,7 @@ function HoverCard({
       <AnimatePresence>
         {tooltipVisible && (
           <motion.div
-            className="absolute right-[calc(100%+10px)] top-0 w-[280px] z-30 pointer-events-none rounded-lg border border-hairline bg-ink/95 backdrop-blur-sm shadow-xl shadow-black/50 px-3 py-2"
+            className="absolute right-[calc(100%+10px)] top-0 w-[280px] z-30 pointer-events-none rounded-lg border border-paper/15 bg-ink/90 backdrop-blur-md shadow-xl shadow-black/50 px-3 py-2"
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, x: 4 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0 }}

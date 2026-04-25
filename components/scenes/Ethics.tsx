@@ -133,7 +133,7 @@ export default function Ethics() {
           </ExpandableCard>
         </div>
 
-        <hr className="border-hairline mt-12 mb-6" />
+        <hr className="border-paper/15 mt-12 mb-6" />
         <p className="font-sans text-[14px] text-muted">
           The principles above are not aspirational. Each one is a constraint on what this
           product is allowed to do.

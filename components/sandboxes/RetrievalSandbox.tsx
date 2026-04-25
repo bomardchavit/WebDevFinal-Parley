@@ -109,7 +109,7 @@ export default function RetrievalSandbox() {
       )}
 
       {noMatches && (
-        <div className="border border-hairline rounded-md px-4 py-3 bg-ink/40">
+        <div className="rounded-md px-4 py-3 backdrop-blur-sm bg-paper/[0.03] border border-paper/10">
           <p className="font-sans text-[13px] text-paper/80">
             No matches above the relevance threshold. The case file may not contain anything
             related to that claim — which is itself useful information.
@@ -125,7 +125,7 @@ export default function RetrievalSandbox() {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: 'spring', stiffness: 400, damping: 32, delay: i * 0.05 }}
-              className="border border-hairline rounded-md bg-ink/40 px-4 py-3 flex flex-col gap-2"
+              className="rounded-md px-4 py-3 flex flex-col gap-2 backdrop-blur-sm bg-paper/[0.03] border border-paper/10 hover:border-paper/20 hover:bg-paper/[0.05] transition-colors"
             >
               <div className="flex items-center gap-2">
                 <span

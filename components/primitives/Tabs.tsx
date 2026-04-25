@@ -49,7 +49,7 @@ export default function Tabs({ tabs, activeId, onChange, children, ariaLabel }: 
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="flex items-end gap-8 border-b border-hairline"
+        className="flex items-end gap-8 border-b border-paper/10"
       >
         {tabs.map((tab, i) => {
           const isActive = tab.id === activeId;
