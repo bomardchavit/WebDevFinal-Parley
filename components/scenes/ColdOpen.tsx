@@ -189,7 +189,6 @@ export default function ColdOpen() {
 
         {/* TOP letterbox bar */}
         <motion.div
-          aria-hidden={false}
           className="absolute top-0 left-0 right-0 h-[44px] bg-black z-[35] flex items-center justify-between px-6 border-b border-paper/15"
           style={{ y: topBarY }}
         >
@@ -216,7 +215,6 @@ export default function ColdOpen() {
 
         {/* BOTTOM letterbox bar */}
         <motion.div
-          aria-hidden={false}
           className="absolute bottom-0 left-0 right-0 h-[44px] bg-black z-[35] flex items-center justify-between px-6 border-t border-paper/15"
           style={{ y: bottomBarY }}
         >
@@ -228,55 +226,109 @@ export default function ColdOpen() {
           </span>
         </motion.div>
 
-        {/* Header overlay — beat caption pinned near top, in cinema area */}
-        <motion.div
-          className="absolute top-[60px] left-0 right-0 z-20 px-8 pointer-events-none"
-          style={{ opacity: headerOpacity }}
-        >
-          <div className="max-w-[1200px] mx-auto flex flex-col items-center gap-3 text-center">
-            <Eyebrow align="center" caption="Scripted demo · 30 seconds">
-              Cold open
-            </Eyebrow>
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={beat.label}
-                initial={
-                  reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }
-                }
-                animate={{ opacity: 1, y: 0 }}
-                exit={
-                  reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }
-                }
-                transition={{
-                  duration: reducedMotion ? 0 : 0.25,
-                  ease: 'easeOut',
-                }}
-                className="flex flex-col items-center gap-2"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span
-                    aria-hidden
-                    className={`w-2 h-2 rounded-full ${TONE_DOT[beat.tone]}`}
-                  />
-                  <span className="font-sans text-[13px] font-medium tracking-[0.04em] text-paper">
-                    {beat.label}
-                  </span>
-                </div>
-                <p className="font-serif italic text-[17px] leading-[1.4] text-paper/75 max-w-[600px]">
-                  {beat.detail}
-                </p>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </motion.div>
-
-        {/* The cinema — demo pinned + transformed by scroll */}
+        {/* COMMAND DECK — control bar + two-column body, treated as one unit.
+            The control bar at top spans the width of both columns and contains
+            the beat caption + live HUD data, anchoring the call and the side
+            panel as halves of a single product surface. */}
         <motion.div
           style={{ scale: demoScale, opacity: demoOpacity }}
-          className="relative z-10 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8 px-4 lg:px-8 mt-[140px] lg:mt-[120px]"
+          className="relative z-10 w-full max-w-[1180px] mx-auto px-4 lg:px-6 flex flex-col gap-4"
         >
-          <div className="flex-1 max-w-[680px] w-full">
-            <MockVideoCall
+          {/* Control bar — bridges the two columns */}
+          <motion.div
+            style={{ opacity: headerOpacity }}
+            className="relative rounded-xl backdrop-blur-md bg-ink/45 border border-paper/12 shadow-2xl shadow-black/40 overflow-hidden"
+          >
+            {/* Subtle data-flow pulse along top edge */}
+            {!reducedMotion && (
+              <motion.span
+                aria-hidden
+                className="absolute top-0 h-px bg-accent rounded-full"
+                style={{ boxShadow: '0 0 8px rgba(139, 0, 0, 0.7)' }}
+                initial={{ left: '-20%', width: '20%' }}
+                animate={{ left: ['0%', '85%'] }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+              />
+            )}
+            <div className="flex items-center gap-4 px-5 py-3">
+              {/* Section identity — Cold open chip */}
+              <div className="shrink-0">
+                <Eyebrow size="sm">Cold open</Eyebrow>
+              </div>
+              <span className="hidden md:inline text-paper/15 shrink-0">|</span>
+              {/* Live beat label + detail */}
+              <div className="flex-1 min-w-0 hidden md:block">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={beat.label}
+                    initial={
+                      reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }
+                    }
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={
+                      reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }
+                    }
+                    transition={{
+                      duration: reducedMotion ? 0 : 0.22,
+                      ease: 'easeOut',
+                    }}
+                    className="flex items-center gap-2.5 min-w-0"
+                  >
+                    <span
+                      aria-hidden
+                      className={`w-2 h-2 rounded-full ${TONE_DOT[beat.tone]} shrink-0`}
+                      style={{
+                        boxShadow:
+                          beat.tone === 'alert'
+                            ? '0 0 10px rgba(139, 0, 0, 0.7)'
+                            : undefined,
+                      }}
+                    />
+                    <span className="font-sans text-[13px] font-medium text-paper shrink-0">
+                      {beat.label}
+                    </span>
+                    <span className="text-paper/20 shrink-0">·</span>
+                    <span className="font-serif italic text-[14px] text-paper/75 truncate">
+                      {beat.detail}
+                    </span>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+              {/* Live HUD — bluff / claims / evidence counters */}
+              <div className="hidden lg:flex items-center gap-3 shrink-0 font-mono text-[11px] text-paper/65 tabular-nums">
+                <HudStat
+                  label="Bluff"
+                  value={state.currentBluff?.score ?? null}
+                  pulse={Boolean(state.currentBluff && state.currentBluff.score > 50)}
+                />
+                <span className="text-paper/15">|</span>
+                <HudStat label="Claims" value={state.claims.length} />
+                <span className="text-paper/15">|</span>
+                <HudStat label="Evidence" value={state.evidence.length} />
+              </div>
+            </div>
+            {/* Mobile: detail line wraps to a second row */}
+            <div className="md:hidden px-5 pb-3 flex items-center gap-2">
+              <span
+                aria-hidden
+                className={`w-2 h-2 rounded-full ${TONE_DOT[beat.tone]} shrink-0`}
+              />
+              <p className="font-serif italic text-[13px] text-paper/75">
+                <span className="text-paper">{beat.label}</span>
+                {' — '}
+                {beat.detail}
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Two-column body — call (left) + analysis (right) */}
+          <div className="flex flex-col lg:flex-row items-stretch justify-center gap-3 lg:gap-4">
+            <div className="flex-1 max-w-[700px] w-full">
+              <MockVideoCall
               isOpposingSpeaking={isOpposingSpeaking}
               isUserSpeaking={isUserSpeaking}
               latestOpposingLine={latestOpposingLine}
@@ -288,15 +340,41 @@ export default function ColdOpen() {
               onResume={handleResume}
             />
           </div>
-          <div className="shrink-0">
-            <SidePanel
-              state={state}
-              mode="scripted"
-              onFirstCardHover={handleFirstCardHover}
-            />
+            <div className="shrink-0">
+              <SidePanel
+                state={state}
+                mode="scripted"
+                onFirstCardHover={handleFirstCardHover}
+              />
+            </div>
           </div>
         </motion.div>
       </div>
     </section>
+  );
+}
+
+function HudStat({
+  label,
+  value,
+  pulse,
+}: {
+  label: string;
+  value: number | null;
+  pulse?: boolean;
+}) {
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className="text-paper/40">{label}</span>
+      <motion.span
+        key={value ?? 'null'}
+        className={`text-paper ${pulse ? 'text-accent' : ''}`}
+        initial={{ opacity: 0.4 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      >
+        {value ?? '—'}
+      </motion.span>
+    </span>
   );
 }
